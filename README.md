@@ -1,16 +1,22 @@
-# Liquid Calendar · Beta
+# Lyven Calendar · Beta
 
 A local desktop calendar and task planner for **Fedora Linux / KDE Plasma 6**. English interface, no account required.
 
-**Current beta: 0.3.9.5** · Released **2026-11-09** · **GPL-3.0-or-later**
+**Current beta: 0.3.10** · Released **2026-12-13** · **GPL-3.0-or-later**
 
-[Download 0.3.9.5](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
+[Download 0.3.10](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.10) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
 ![Today view with synthetic example data](docs/screenshots/today.png)
 
-**0.3.9.5** fixes native reminders: option-like titles are delivered as text, slow delivery stays off the UI thread and failed attempts remain retryable.
+**Liquid Calendar is now Lyven Calendar.** The time since the last update went into the redesign and rebrand. Version 0.3.10 introduces multiple local calendars, a simpler sidebar and a single Day, Month and Week switcher.
 
 **0.3.9.4** adds copied task file attachments, command search, balanced titles, continuous glass contours and background JSON imports with progress and cancellation. Refreshes preserve your position and expanded checklists; dialog animations can reverse smoothly. See [what changed](RELEASE_NOTES.md), [task files](docs/TASK_ATTACHMENTS.md) and [interaction improvements](docs/UX_POLISH.md).
+
+## Multiple local calendars
+
+Open **My calendars** in the sidebar to add a calendar, pick a color or remove an empty custom calendar. Use the checkmarks to show or hide entries. Existing entries belong to **Personal**. With multiple calendars, use the **Calendar** field in the event or task editor to move an entry. New entries start in the first visible calendar.
+
+Visibility applies to the desktop app, including search and tasks. Hidden entries still reserve time, send reminders and appear in exports and the Plasma widget. JSON backups keep each entry’s calendar name. Colors, visibility and empty calendars are local settings included in the SQLite backup.
 
 ## Features
 
@@ -45,7 +51,7 @@ A separate Flatpak bundle is included in the release; build sources are also pro
 
 Requirements: Fedora/KDE Plasma 6, **Python 3.10–3.14**, venv/pip support, network access to PyPI and the system Qt platform libraries. `notify-send` is needed for notifications. Other systems are not validated.
 
-Download a source archive from the [0.3.9.5 release](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5), extract it and open a terminal in its folder:
+Download a source archive from the [0.3.10 release](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.10), extract it and open a terminal in its folder:
 
 ```bash
 python3 installieren.py
@@ -57,7 +63,7 @@ To also install the optional Plasma widget:
 python3 installieren.py --with-widget
 ```
 
-No sudo is needed. The installer creates a per-user virtual environment with pinned Qt dependencies and an application-menu entry **Liquid Calendar Beta**. It backs up existing program files and never opens or modifies the event database. The download contains source code, not bundled third-party runtime binaries.
+No sudo is needed. The installer creates a per-user virtual environment with pinned Qt dependencies and an application-menu entry **Lyven Calendar Beta**. It backs up existing program files and never opens or modifies the event database. The download contains source code, not bundled third-party runtime binaries.
 
 After an update, quit the old app using **Ctrl+Q** and reopen it. Add **Liquid Glass Calendar (Beta)** through Plasma's widget picker if installed. An active widget must support sharing protocol 3 for selected-weekday repeats. If an old widget is active, use **Connect** when prompted; this briefly reloads the desktop and panels.
 

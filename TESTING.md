@@ -1,5 +1,9 @@
 # Testing
 
+## 0.3.10
+
+Run the Python suite and the Qt checks in the Tests workflow. The planner bridge tests cover calendar persistence, validation and removal. The QML checks exercise the three-way view switcher with and without motion and verify that editing visible entries preserves hidden ones.
+
 ## 0.3.9.5 reminder regressions
 
 `tests/test_native_notifications.py` uses temporary synthetic `notify-send` executables and the real Qt event loop. It checks literal `--help`/Unicode arguments, a responsive 20 ms timer during a 350 ms child, queue ordering, nonzero exit, missing executable, timeout without duplicate completion, cancellation/reuse and shutdown. Bridge tests verify acknowledgement-only delivery records, suppression of pending duplicates, failed-attempt retry and successful-setting-write-only pause cancellation. The full suite contains **218 Python tests**. Existing import, attachments, refresh, linked events and real QML interactions remain required. No desktop notifications or personal database are used by these tests.

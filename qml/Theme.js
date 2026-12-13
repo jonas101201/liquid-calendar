@@ -1,6 +1,19 @@
 .pragma library
 
 function palette(light, accent) {
+    if (accent.hslSaturation === 0) {
+        return {
+            ink: light ? "#181818" : "#f6f6f6",
+            muted: light ? "#555555" : "#bcbcbc",
+            panel: light ? "#f4f4f4" : "#222222",
+            field: light ? "#ffffff" : "#303030",
+            line: light ? "#dedede" : "#353535",
+            backgroundStart: light ? "#ffffff" : "#181818",
+            backgroundEnd: light ? "#ededed" : "#303030",
+            secondary: light ? "#555555" : "#bcbcbc",
+            lifted: light ? "#ededed" : "#303030"
+        };
+    }
     var hue=Math.max(0,accent.hslHue);
     function tone(saturation, luminance) {return Qt.hsla(hue,saturation,luminance,1);}
     return {

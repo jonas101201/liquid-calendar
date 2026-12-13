@@ -17,6 +17,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 from PySide6.QtCore import QCoreApplication
 from app import Bridge
+from test_async_import import import_backup
 from logic import new_event, validate, validate_attachments, search, occurrence_draft
 from store import Store, ConflictError
 app=QCoreApplication.instance() or QCoreApplication([])
@@ -89,15 +90,16 @@ class Attachments(unittest.TestCase):
         self.assertEqual(base64.b64decode(document['files'][item['id']]),self.payload)
         target=Store(self.root/'other.sqlite');other=Bridge(target,True)
         try:
-            other.importFile(backup.as_uri());self.assertEqual(other.error,'')
+            import_backup(self, other, backup);self.assertEqual(other.error,'')
             self.assertEqual(target.read(),self.store.read());self.assertEqual(target.attachment_data(item['id']),self.payload)
         finally:other.reload_timer.stop();other.reminder_timer.stop()
     def test_corrupt_or_incomplete_import_is_rejected_without_writes(self):
-        item=self.save();document=self.bridge.backup_document(self.store.read())
+        item=self.save();backup=self.root/'backup.json';self.bridge.exportFile(backup.as_uri(),'json')
+        document=json.loads(backup.read_text())
         for broken in [dict(document,files={}),dict(document,files={item['id']:base64.b64encode(b'wrong').decode()}),dict(document,version=1),dict(document,files={item['id']:'not base64!'})]:
             target=Store(self.root/'invalid.sqlite');other=Bridge(target,True)
             try:
-                path=self.root/'invalid.json';path.write_text(json.dumps(broken));other.importFile(path.as_uri())
+                path=self.root/'invalid.json';path.write_text(json.dumps(broken));import_backup(self, other, path)
                 self.assertTrue(other.error);self.assertEqual(target.read(),[])
                 with target.connect() as c:self.assertEqual(c.execute('SELECT count(*) FROM planner_attachments').fetchone()[0],0)
             finally:other.reload_timer.stop();other.reminder_timer.stop()

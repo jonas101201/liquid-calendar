@@ -104,6 +104,6 @@ jobs:
           fi
           grep -q 'HTTP 404' /tmp/tag-error || { cat /tmp/tag-error >&2; exit 1; }
           mapfile -t assets < <(python3 -c 'import json; print("\n".join(json.load(open("release.json"))["assets"]))')
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "Liquid Calendar $VERSION" --notes-file RELEASE_NOTES.md --prerelease --draft "${assets[@]}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "Lyven Calendar $VERSION" --notes-file RELEASE_NOTES.md --prerelease --draft "${assets[@]}"
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,assets

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtQuick.LocalStorage as SQL
 import org.kde.kirigami as Kirigami
 import "Calendar.js" as Cal
+import "Theme.js" as Theme
 
 Item {
     id: root
@@ -12,9 +13,9 @@ Item {
     clip: true
     readonly property bool compact: height < 620
     readonly property bool narrow: width < 480
-    readonly property color accentInk: light ? Qt.darker(accent,1.75) : Qt.lighter(accent,1.12)
-    readonly property color panel: light ? "#f2f5fc" : "#172034"
-    readonly property color field: light ? "#e7edf8" : "#243047"
+    readonly property color accentInk: accent.hslSaturation === 0 ? ink : light ? Qt.darker(accent,1.75) : Qt.lighter(accent,1.12)
+    readonly property color panel: uiColors.panel
+    readonly property color field: uiColors.field
     readonly property color danger: light ? "#ae204d" : "#ffabc6"
     property var events: []
     property date today: new Date()
@@ -34,13 +35,14 @@ Item {
     property real glassOpacity: 0.80
     readonly property real minimumOpacity: light ? 0.92 : 0.76
     readonly property real renderOpacity: Math.max(minimumOpacity,glassOpacity)
-    property color accent: "#a498ff"
-    readonly property var colors: [accent, "#6edfc2", "#ffbd83", "#f49ac4"]
+    property color accent: "#f4f4f4"
+    readonly property var uiColors: Theme.palette(light,accent)
+    readonly property var colors: accent.hslSaturation === 0 ? [ink, muted, ink, muted] : [accent, "#6edfc2", "#ffbd83", "#f49ac4"]
     readonly property var categories: ["Personal", "Work", "Important", "Leisure"]
     readonly property bool light: Kirigami.Theme.backgroundColor.r > 0.6
-    readonly property color ink: light ? "#18243a" : "#f5f7ff"
-    readonly property color muted: light ? "#46546a" : "#ccd6e8"
-    readonly property color line: light ? "#220e254e" : "#32dbe5ff"
+    readonly property color ink: uiColors.ink
+    readonly property color muted: uiColors.muted
+    readonly property color line: uiColors.line
     readonly property date gridStart: Cal.monday(page)
     readonly property date weekStart: Cal.monday(selected)
     readonly property var dayItems: Cal.instances(events, selected, 1, "", categoryFilter,kindFilter)
@@ -127,7 +129,7 @@ Item {
                     events=loaded;
                 }
                 var prefs=tx.executeSql('SELECT value FROM state WHERE key=?',['preferences']);
-                if(prefs.rows.length) { var p=JSON.parse(prefs.rows.item(0).value); glassOpacity=Math.max(.2,Math.min(.98,p.opacity||.80)); accent=p.accent||'#a498ff'; }
+                if(prefs.rows.length) { var p=JSON.parse(prefs.rows.item(0).value); glassOpacity=Math.max(.2,Math.min(.98,p.opacity||.80)); accent=p.accent||'#f4f4f4'; }
             });
             dataReady=true;
             db.transaction(function(tx){tx.executeSql('INSERT OR REPLACE INTO state VALUES (?,?)',['planner-protocol',JSON.stringify({version:3,readyAt:new Date().toISOString()})]);});
@@ -149,7 +151,7 @@ Item {
         implicitHeight: Math.max(34, contentItem.implicitHeight+topPadding+bottomPadding)
         implicitWidth: Math.max(34, contentItem.implicitWidth+leftPadding+rightPadding)
         contentItem: Text { textFormat:Text.PlainText; clip:true; text:control.text; opacity:control.enabled?1:.5; color:control.tint; font.pixelSize:12; font.weight:Font.Medium; horizontalAlignment:Text.AlignHCenter; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
-        background: Rectangle { radius:11; color:control.down?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.25):control.hovered? (root.light?"#180e254e":"#18ffffff") : "transparent"; border.width:1; border.color:control.activeFocus||control.highlighted?root.accent:root.line }
+        background: Rectangle { radius:11; color:control.down?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.25):control.hovered? (root.light?"#180e254e":"#18ffffff") : "transparent"; border.width:1; border.color:control.activeFocus||control.highlighted?root.accentInk:root.line }
     }
     component GlassField: GlassTextField { inkColor:root.ink; accentColor:root.accent; fieldColor:root.field; lineColor:root.line; mutedColor:root.muted }
     component GlassCheck: GlassCheckBox { inkColor:root.ink; accentColor:root.accent; fieldColor:root.field; lineColor:root.line }
@@ -197,7 +199,7 @@ Item {
         color: root.light ? "#80ffffff" : "#16ffffff"
         border.color: card.group.id?root.accent:root.line
         RowLayout {
-            anchors.fill:parent; anchors.margins:10; spacing:10
+            anchors.left:parent.left; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; anchors.margins:10; spacing:10
             Rectangle { Layout.preferredWidth:3; Layout.fillHeight:true; radius:2; color:root.colors[card.entry.event.category] }
             GlassCheck { visible:card.entry.event.task; checked:card.entry.event.done; onClicked:root.toggleTask(card.entry.event,card.entry.occurrenceDate||card.entry.date); Accessible.name:card.entry.event.repeat!=="none"&&card.entry.event.done?"Reopen completed series":"Task completed" }
             ColumnLayout {
@@ -213,10 +215,8 @@ Item {
 
     Rectangle {
         anchors.fill:parent; radius:28
-        color:root.light?Qt.rgba(.9,.94,1,root.renderOpacity):Qt.rgba(.06,.09,.17,root.renderOpacity)
+        color:Qt.rgba(root.panel.r,root.panel.g,root.panel.b,root.renderOpacity)
         border.width:1; border.color:root.line
-        Rectangle { x:25; y:1; width:parent.width-50; height:1; color:root.light?"#cfffffff":"#80ffffff" }
-        Rectangle { anchors.fill:parent; anchors.margins:1; radius:27; gradient:Gradient { GradientStop { position:0; color:"#16ffffff" } GradientStop { position:.4; color:"transparent" } GradientStop { position:1; color:"#0a9aafff" } } }
     }
     ColumnLayout {
         id: calendarLayout
@@ -227,7 +227,7 @@ Item {
             Layout.fillWidth:true
             ColumnLayout {
                 Layout.fillWidth:true; Layout.minimumWidth:0; spacing:3
-                Label { text:"YOUR CALENDAR"; color:root.accentInk; font.pixelSize:10; font.letterSpacing:2; font.weight:Font.DemiBold }
+                Label { text:"Lyven Calendar"; color:root.accentInk; font.pixelSize:10; font.letterSpacing:2; font.weight:Font.DemiBold }
                 Label { Layout.fillWidth:true; Layout.minimumWidth:0; text:root.searching?"Search":root.kindFilter>=2?"Tasks":(root.mode===0?root.page:root.selected).toLocaleDateString(Qt.locale("en_GB"),"MMMM yyyy"); color:root.ink; font.pixelSize:root.narrow?20:26; font.weight:Font.DemiBold; elide:Text.ElideRight }
             }
             GlassButton { text:"Today"; onClicked:root.jump(new Date()); Accessible.name:"Go to today" }
@@ -308,7 +308,7 @@ Item {
                             readonly property color eventColor:count>0?root.colors[entries[0].event.category]:root.accent
                             Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:Math.max(24,Math.min(44,(root.height-400)/6))
                             radius:11
-                            color:chosen?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.38):count>0?Qt.rgba(eventColor.r,eventColor.g,eventColor.b,root.light?.20:.23):hover.hovered?(root.light?"#130e254e":"#14ffffff"):"transparent"
+                            color:chosen?Qt.rgba(root.accentInk.r,root.accentInk.g,root.accentInk.b,.25):count>0?Qt.rgba(eventColor.r,eventColor.g,eventColor.b,root.light?.20:.23):hover.hovered?(root.light?"#130e254e":"#14ffffff"):"transparent"
                             border.width:activeFocus||now||chosen||count>0?1:0
                             border.color:activeFocus||now||chosen?root.accent:Qt.rgba(eventColor.r,eventColor.g,eventColor.b,.60)
                             Label {
@@ -324,7 +324,7 @@ Item {
                                 anchors.top:parent.top; anchors.right:parent.right; anchors.margins:2
                                 width:root.compact?(cell.count>9?16:11):(cell.count>9?20:14); height:root.compact?11:14; radius:7
                                 color:cell.eventColor
-                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:"#111a2b"; font.pixelSize:root.compact?8:9; font.bold:true }
+                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:cell.eventColor.hslLightness<.5?"white":"#181818"; font.pixelSize:root.compact?8:9; font.bold:true }
                             }
                             Row {
                                 anchors.horizontalCenter:parent.horizontalCenter; anchors.bottom:parent.bottom; anchors.bottomMargin:4; spacing:3
@@ -635,12 +635,12 @@ Item {
                     RowLayout {
                         Layout.fillWidth:true
                         Repeater {
-                            model:["#a498ff","#7dcfff","#6edfc2","#f49ac4","#ffbd83"]
+                            model:["#f4f4f4","#a498ff","#7dcfff","#6edfc2","#f49ac4","#ffbd83"]
                             delegate:Button {
                                 required property int index
                                 required property string modelData
                                 Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:36
-                                Accessible.name:["Purple","Blue","Mint","Pink","Apricot"][index]
+                                Accessible.name:["Neutral","Purple","Blue","Mint","Pink","Apricot"][index]
                                 background:Rectangle { radius:10; color:modelData; border.width:root.accent.toString()===modelData||parent.activeFocus?3:0; border.color:root.ink }
                                 onClicked: { root.accent=modelData; root.pref(); }
                             }

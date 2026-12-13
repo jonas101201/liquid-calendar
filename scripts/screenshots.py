@@ -26,11 +26,11 @@ with tempfile.TemporaryDirectory(prefix='liquid-public-screenshots-') as folder:
  store=Store(Path(folder)/'demo.sqlite');day=dt.date.today().isoformat()
  def event(ident,title,time,**kw):
   e=dict(id=ident,title=title,date=day,time=time,minutes=45,allDay=False,task=False,done=False,repeat='none',until='',category=0,location='',notes='',reminder=10);e.update(kw);return e
- store.merge([event('demo-design','Design review','10:00',category=1,location='Studio'),event('demo-lunch','Lunch with the team','12:30',category=3),event('demo-plan','Plan next week','16:00',category=0,repeat='weekly'),event('demo-task','Explore new ideas','',date='',task=True,reminder=-1,minutes=30,category=2,priority=3,project='Creative studio',checklist=[dict(id='ideas',title='Collect inspiration',done=True),dict(id='sketch',title='Sketch three concepts',done=False)]),event('demo-notes','Write project notes','',date='',task=True,reminder=-1,minutes=45,category=1,priority=2,project='Creative studio')],[])
+ store.merge([event('demo-design','Design review','10:00',calendar='Work',category=1,location='Studio'),event('demo-lunch','Lunch with the team','12:30',category=3),event('demo-plan','Plan next week','16:00',category=0,repeat='weekly'),event('demo-task','Explore new ideas','',date='',task=True,reminder=-1,minutes=30,category=2,priority=3,project='Creative studio',checklist=[dict(id='ideas',title='Collect inspiration',done=True),dict(id='sketch',title='Sketch three concepts',done=False)]),event('demo-notes','Write project notes','',date='',task=True,reminder=-1,minutes=45,category=1,priority=2,project='Creative studio')],[])
  qml=Path(folder)/'qml';shutil.copytree(ROOT/'qml',qml)
  for name,needle in [('App.qml','id:win'),('CalendarEditor.qml','id: root')]:
   file=qml/name;file.write_text(file.read_text().replace(needle,needle+'\n function review(code){return eval(code);}',1))
- bridge=Bridge(store,True);bridge.saveTemplate('Design review',json.dumps(event('template','Design review','10:00',category=1,location='Studio')));engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('planner',bridge);engine.load(QUrl.fromLocalFile(str(qml/'App.qml')))
+ bridge=Bridge(store,True);bridge.configureCalendar("Work",bridge.calendarPalette[1],True);bridge.saveTemplate('Design review',json.dumps(event('template','Design review','10:00',category=1,location='Studio')));engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('planner',bridge);engine.load(QUrl.fromLocalFile(str(qml/'App.qml')))
  if not engine.rootObjects():raise SystemExit('QML failed to load')
  window=engine.rootObjects()[0];window.setWidth(1280);window.setHeight(860)
  for view in ['today','week','agenda','tasks']:

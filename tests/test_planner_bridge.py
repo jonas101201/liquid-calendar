@@ -3,6 +3,7 @@ os.environ['QT_QPA_PLATFORM']='offscreen'
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 from PySide6.QtCore import QCoreApplication
 from app import Bridge
+from test_async_import import import_backup
 from logic import *
 from store import Store,ConflictError
 from unittest.mock import patch,Mock
@@ -16,6 +17,32 @@ class TestBridge(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.store=Store(pathlib.Path(self.temp.name)/'db.sqlite');self.bridge=Bridge(self.store,True)
  def tearDown(self):self.bridge.reload_timer.stop();self.bridge.reminder_timer.stop();self.temp.cleanup()
+ def test_calendars_survive_restart_and_imported_names_are_available(self):
+  b=self.bridge
+  b.commit([event(),event(id='b',calendar='Office',task=True,project='Launch')])
+  self.assertEqual([c['name'] for c in b.calendars],['Personal','Office'])
+  self.assertFalse(b.configureCalendar('Office',b.calendarPalette[3],False))
+  self.assertFalse(b.configureCalendar('Travel',b.calendarPalette[4],True))
+  other=Bridge(self.store,True)
+  try:
+   self.assertEqual(other.calendars,b.calendars)
+   self.assertEqual(other.tasks,[])
+   self.assertEqual(other.projects,[])
+   self.assertEqual([row['id'] for row in other.results],['a'])
+   self.assertTrue(other.removeCalendar('Office'))
+   self.assertTrue(other.removeCalendar('Personal'))
+   self.assertFalse(other.removeCalendar('Travel'))
+   self.assertEqual(len(other.calendars),2)
+   self.assertEqual(len(self.store.read()),2)
+  finally:other.reload_timer.stop()
+ def test_calendar_validation(self):
+  b=self.bridge
+  for name in ('', ' ', 'personal','a'*49,'Work\nHome'):
+   self.assertTrue(b.configureCalendar(name,b.calendarPalette[1],True))
+  self.assertTrue(b.configureCalendar('Office','invalid',True))
+  for name in ([],None,'', ' Home'):
+   with self.assertRaises(ValueError):validate([event(calendar=name)])
+  self.assertEqual(len(b.calendars),1)
  def test_appearance_round_trip_and_invalid_values(self):
   self.bridge.setAppearance('#72ebce',.84)
   restored=Bridge(self.store,True)
@@ -37,7 +64,7 @@ class TestBridge(unittest.TestCase):
   before=self.store.settings()
   with patch.object(self.store,'set_settings',side_effect=OSError('synthetic write failure')):
    self.bridge.setAppearance('#72ebce',.84)
-  self.assertEqual(self.store.settings(),before);self.assertEqual(self.bridge.accentColor,'#7ceafa')
+  self.assertEqual(self.store.settings(),before);self.assertEqual(self.bridge.accentColor,'#f4f4f4')
  def test_widget_gate_on_dbus_failure(self):
   home=pathlib.Path(self.temp.name);(home/'.local/share/plasma/plasmoids/org.jonas.liquidglass.calendar').mkdir(parents=True)
   with patch('app.FLATPAK',False),patch('app.Path.home',return_value=home),patch('app.subprocess.run',return_value=Mock(returncode=1,stdout='')):
@@ -88,7 +115,7 @@ class TestBridge(unittest.TestCase):
   self.bridge.commit([]);self.assertEqual(self.store.read(),[]);self.bridge.undo();self.assertEqual(len(self.store.read()),2)
  def test_import_pending_commands_rejected(self):
   path=pathlib.Path(self.temp.name)/'invalid.json';path.write_text(json.dumps({'format':'liquid-glass-calendar','version':1,'events':[event(occurrenceOf='x')]}))
-  self.bridge.importFile(path.as_uri());self.assertEqual(self.store.read(),[]);self.assertTrue(self.bridge.error)
+  import_backup(self, self.bridge, path);self.assertEqual(self.store.read(),[]);self.assertTrue(self.bridge.error)
  def test_lanes_only_overlapping_group(self):
   rows=instances([event(),event(id='b',time='09:30'),event(id='c',time='12:00')],parse('2026-10-28'),1)
   self.assertEqual(next(v for v in rows if v['id']=='c')['lanes'],1);self.assertEqual(rows[0]['lanes'],2)

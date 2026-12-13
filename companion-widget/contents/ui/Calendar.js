@@ -1,3 +1,5 @@
+var MAX_EVENTS = 10000;
+
 // Count Unicode code points, matching Python validation rather than UTF-16 units.
 function textLength(text) { return Array.from(text).length; }
 function key(d) { return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
@@ -93,7 +95,7 @@ function backup(events) {
 function restore(text) {
     var data=JSON.parse(text);
     if(data.format==='liquid-glass-calendar'&&data.version===2)throw Error("Use the desktop app to import a backup with attached files.");
-    if(data.format!=='liquid-glass-calendar' || data.version!==1 || !Array.isArray(data.events) || data.events.length>10000) throw Error("Not a valid calendar backup (version 1).");
+    if(data.format!=='liquid-glass-calendar' || data.version!==1 || !Array.isArray(data.events) || data.events.length>MAX_EVENTS) throw Error("Not a valid calendar backup (version 1).");
     var ids=Object.create(null);
     data.events.forEach(function(e){ if(!valid(e) || ids[e.id] || ['occurrenceOf','occurrenceDate','originHash'].some(function(k){return Object.prototype.hasOwnProperty.call(e,k);})) throw Error("Invalid or duplicate events in the backup."); ids[e.id]=true; });
     if(data.events.some(function(e){return e.attachments&&e.attachments.length;}))throw Error("File references alone are not a complete backup. Use desktop JSON export and import.");
@@ -101,7 +103,7 @@ function restore(text) {
 }
 function escapeIcs(s) { return s.replace(/\\/g,'\\\\').replace(/\r/g,'').replace(/\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,'); }
 function ics(events) {
-    var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Liquid Calendar//EN','CALSCALE:GREGORIAN'];
+    var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lyven Calendar//EN','CALSCALE:GREGORIAN'];
     function exportDate(date,event) {
         if(!date||!Number.isFinite(date.getTime())||date.getFullYear()<1000||date.getFullYear()>9999)
             throw Error('Cannot export "'+event.title+'": event dates, including the end, must stay within years 1000–9999.');
@@ -150,7 +152,18 @@ function ics(events) {
 function weekNumber(d) { var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7)); return Math.ceil((((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/86400000)+1)/7); }
 
 function normalized(text) {
-    return String(text||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    var value = String(text||'');
+    if (/^[\x00-\x7f]*$/.test(value)) return value.toLowerCase();
+    // Fold each code point independently to avoid context-sensitive lowercasing of Greek sigma.
+    var folded = Array.from(value, function(character) {
+        if (character === 'ı') return character;
+        if (character === 'ẞ') return 'ss';
+        // Unicode case folding uses uppercase for Cherokee.
+        if (/[\u13a0-\u13f5\u13f8-\u13fd\uab70-\uabbf]/.test(character))
+            return character.toUpperCase();
+        return character.toUpperCase().toLowerCase();
+    }).join('');
+    return folded.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 function kindMatches(e,kind) {
     return !kind || (kind===1&&!e.task) || (kind===2&&e.task) || (kind===3&&e.task&&!e.done) || (kind===4&&e.task&&e.done);
@@ -260,7 +273,7 @@ function searchAll(events,query,category,kind,today) {
 function mergeEvents(base,desired,current) {
     var before=Object.create(null),after=Object.create(null),remote=Object.create(null),remoteBefore=Object.create(null);
     base.forEach(function(e){before[e.id]=e;});desired.forEach(function(e){after[e.id]=e;});current.forEach(function(e){remote[e.id]=e;remoteBefore[e.id]=e;});
-    var ids=Object.keys(before).concat(Object.keys(after)).filter(function(id,index,all){return all.indexOf(id)===index;});
+    var ids=Array.from(new Set(Object.keys(before).concat(Object.keys(after))));
     function stable(value) {
         return JSON.stringify(value,function(k,v){
             if(v&&typeof v==='object'&&!Array.isArray(v)) {
@@ -287,7 +300,9 @@ function mergeEvents(base,desired,current) {
             delete remote[id];
         } else remote[id]=after[id];
     });
-    return cleanGroups(Object.keys(remote).map(function(id){return remote[id];}));
+    var merged = Object.keys(remote).map(function(id){return remote[id];});
+    if (merged.length > MAX_EVENTS) throw Error('A calendar can contain up to 10,000 entries.');
+    return cleanGroups(merged);
 }
 
 function nextOccurrence(e,from) {

@@ -1,15 +1,15 @@
-# Liquid Calendar Flatpak beta
+# Lyven Calendar Flatpak beta
 
 Application ID: `io.github.jonas101201.LiquidCalendar`. The current package uses KDE Platform 6.10 and PySide BaseApp 6.10. The native pip requirements remain separate; this BaseApp currently supplies PySide 6.10.3 and Python 3.13.
 
 ## Install the local bundle
 
 ```bash
-flatpak install --user ./liquid-calendar-0.3.9.5-x86_64.flatpak
+flatpak install --user ./lyven-calendar-0.3.10-x86_64.flatpak
 flatpak run io.github.jonas101201.LiquidCalendar
 ```
 
-The menu entry is **Liquid Calendar (Flatpak Beta)**. It is separate from the native installation. KDE Platform is a shared dependency, not included in the bundle's download size. A first installation may need a substantial runtime download.
+The menu entry is **Lyven Calendar (Flatpak Beta)**. It is separate from the native installation. KDE Platform is a shared dependency, not included in the bundle's download size. A first installation may need a substantial runtime download.
 
 ## Data and compatibility
 
@@ -57,4 +57,4 @@ The BaseApp cleanup and explicit pruning remove WebEngine, NumPy, code generator
 - Native QML and nested-card checks run offscreen with temporary databases; AppStream metadata is validated locally.
 - The installed bundle is smoke-tested with `--smoke-test`, which selects a temporary database.
 
-The beta bundle is distributed through the [0.3.9.5 GitHub prerelease](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5). It is not a Flathub publication or a signed update channel. File-chooser interaction and real login/autostart prompts still require an interactive desktop acceptance check. No production database is used in the automated checks.
+The beta bundle is distributed through the [0.3.10 GitHub prerelease](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.10). It is not a Flathub publication or a signed update channel. File-chooser interaction and real login/autostart prompts still require an interactive desktop acceptance check. No production database is used in the automated checks.

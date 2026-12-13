@@ -45,3 +45,9 @@ for(const file of ['qml/Calendar.js','companion-widget/contents/ui/Calendar.js']
  assert.equal(x.searchAll([boundary],'zah',-1,0,x.parse('2026-10-28')).length,0);
  assert.equal(x.occurs({...daily,date:'1000-01-01'},new Date(999,11,31,12)),false);
 }
+
+const contract = require('./client-contract.json');
+for (const [title, query, expected] of contract.search) {
+    const record = {...e, title, location:'', notes:''};
+    assert.equal(search([record], query).length === 1, expected, JSON.stringify([title, query]));
+}

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from test_new_features import event
 from app import Bridge
+from test_async_import import import_backup
 from store import Store
 from logic import validate, fingerprint, parse, occurs, search, occurrence
 
@@ -65,7 +66,7 @@ class TaskOrganization(unittest.TestCase):
         self.b.undo();self.assertEqual(self.store.read(),[source])
     def test_backup_import_preserves_details(self):
         source=self.task();self.put([source]);file=pathlib.Path(self.temp.name)/'backup.json'
-        self.b.exportFile(file.as_uri(),'json');self.b.commit([]);self.b.importFile(file.as_uri())
+        self.b.exportFile(file.as_uri(),'json');self.b.commit([]);import_backup(self, self.b, file)
         saved=self.store.read()[0]
         for field in ['priority','project','checklist']:self.assertEqual(saved[field],source[field])
     def test_project_and_step_search_all_dates(self):

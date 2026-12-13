@@ -32,11 +32,11 @@ with tempfile.TemporaryDirectory(prefix='calendar-nested-ui-') as temporary:
  win=engine.rootObjects()[0];win.setWidth(1120);win.setHeight(860);win.requestActivate()
  def evaluate(code):
   expression=QQmlExpression(engine.rootContext(),win,'review('+json.dumps(code)+')');result=expression.evaluate();assert not expression.hasError(),expression.error().toString();return result[0]
- def block(ident):return 'weekEventRepeater.itemAt('+str(evaluate('planner.weekItems.filter(function(v){return !v.allDay;}).findIndex(function(v){return v.id==='+json.dumps(ident)+';})'))+')'
+ def block(ident):return 'weekView.weekEventRepeater.itemAt('+str(evaluate('planner.weekItems.filter(function(v){return !v.allDay;}).findIndex(function(v){return v.id==='+json.dumps(ident)+';})'))+')'
  def point(ident,x,y):
   item=block(ident);return QPoint(round(evaluate(item+f'.mapToItem(win.contentItem,{item}.width*{x},{item}.height*{y}).x')),round(evaluate(item+f'.mapToItem(win.contentItem,{item}.width*{x},{item}.height*{y}).y')))
  for theme in ['dark','light']:
-  bridge.setTheme(theme);settle(250);evaluate('timeline.contentY=6.5*timeline.hourHeight');settle(60);parent=block('school');child=block('exam')
+  bridge.setTheme(theme);settle(250);evaluate('weekView.timeline.contentY=6.5*weekView.timeline.hourHeight');settle(60);parent=block('school');child=block('exam')
   assert evaluate(child+'.x>'+parent+'.x && '+child+'.x+'+child+'.width<'+parent+'.x+'+parent+'.width')
   assert evaluate(child+'.y>'+parent+'.y && '+child+'.y+'+child+'.height<'+parent+'.y+'+parent+'.height')
   assert evaluate(child+'.z>'+parent+'.z')
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='calendar-nested-ui-') as temporary:
  screenshot_child=dict(exam,time='09:30')
  bridge.commit([screenshot_parent,screenshot_child]);settle(200)
  for theme in ['dark','light']:
-  bridge.setTheme(theme);settle(180);evaluate('timeline.contentY=8.5*timeline.hourHeight');settle(60)
+  bridge.setTheme(theme);settle(180);evaluate('weekView.timeline.contentY=8.5*weekView.timeline.hourHeight');settle(60)
   parent=block('school');child=block('exam')
   assert evaluate(child+'.y>='+parent+'.y+40')
   assert evaluate(child+'.y+'+child+'.height<'+parent+'.y+'+parent+'.height')
@@ -61,8 +61,8 @@ with tempfile.TemporaryDirectory(prefix='calendar-nested-ui-') as temporary:
  # Actual held-pointer reschedules must ignore the nested card's header offset.
  for time,vertical_steps,day_shift,expected in [('09:30',0,1,'09:30'),('09:30',1,1,'09:45'),('09:30',-1,1,'09:15'),('09:37',0,1,'09:37'),('09:30',1,0,'09:45')]:
   bridge.commit([dict(school,time='09:00',minutes=220),dict(exam,time=time)]);settle(180)
-  evaluate('timeline.contentY=8.5*timeline.hourHeight');settle(60)
-  start=point('exam',.5,.5);dx=evaluate('timeline.columnWidth')*day_shift;dy=evaluate('timeline.hourHeight')/4*vertical_steps
+  evaluate('weekView.timeline.contentY=8.5*weekView.timeline.hourHeight');settle(60)
+  start=point('exam',.5,.5);dx=evaluate('weekView.timeline.columnWidth')*day_shift;dy=evaluate('weekView.timeline.hourHeight')/4*vertical_steps
   QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,start);settle(25)
   for step in range(1,13):
    QTest.mouseMove(win,QPoint(round(start.x()+dx*step/12),round(start.y()+dy*step/12)));settle(15)
