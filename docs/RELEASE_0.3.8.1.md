@@ -2,7 +2,7 @@
 
 Release date: **28 October 2026**. Beta prerelease, version **0.3.8.1**. The 0.3.8-beta.1 development label was not published separately.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.8.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.8.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
 
 ## Included cleanup
 

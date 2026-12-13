@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "Calendar.js" as Cal
 
 Item {
     id: week
@@ -9,7 +11,6 @@ Item {
     property string selectedKey: ""
     readonly property string today: Qt.formatDateTime(clockNow, "yyyy-MM-dd")
     readonly property int minute: clockNow.getHours() * 60 + clockNow.getMinutes()
-    readonly property bool neutral: tint.hslSaturation === 0
     function keyFor(record) {
         return JSON.stringify([record.id, record.occurrenceDate, record.date])
     }
@@ -31,7 +32,7 @@ Item {
     required property color danger
     required property color panelColor
 
-    signal editRequested(string eventId, string occurrenceDate)
+    signal editRequested(string eventId, string occurrenceDate, rect bounds)
     signal moveRequested(string eventId, string occurrenceDate, string targetDate, int minute, string fingerprint)
 
     property alias timeline: timeline
@@ -198,30 +199,67 @@ Item {
                         readonly property bool selected: week.selectedKey === week.keyFor(record)
                         readonly property color foreground: selected ? week.panelColor : week.ink
                         readonly property color detail: selected ? foreground : week.muted
-                        readonly property color eventTint: record.calendarColor || (week.neutral ? detail : record.conflict ? week.danger : record.color)
-                        readonly property color surfaceColor:record.hasNested?Qt.rgba(eventTint.r,eventTint.g,eventTint.b,week.light?.065:.07):record.nested?Qt.tint(week.panelColor,Qt.rgba(eventTint.r,eventTint.g,eventTint.b,week.light?.045:.07)):Qt.rgba(eventTint.r,eventTint.g,eventTint.b,week.light?.12:.14)
+                        readonly property color eventTint: record.calendarColor || record.color
+                        readonly property color surfaceColor: Theme.wash(eventTint,week.light,dragMouse.containsMouse)
                         radius:record.hasNested?10:8
                         border.width:group.id||dragMouse.containsMouse||dragMouse.drag.active?1:0
                         border.color:record.conflict?Qt.rgba(week.danger.r,week.danger.g,week.danger.b,.6):dragMouse.containsMouse||dragMouse.drag.active?Qt.rgba(week.tint.r,week.tint.g,week.tint.b,.6):Qt.rgba(eventTint.r,eventTint.g,eventTint.b,record.hasNested?.24:.18)
                         clip:true
-                        color:selected ? week.accent : week.neutral ? (dragMouse.containsMouse ? (week.light?"#dedede":"#414141") : (week.light?"#ededed":"#303030")) : dragMouse.containsMouse?Qt.tint(surfaceColor,Qt.rgba(week.tint.r,week.tint.g,week.tint.b,.045)):surfaceColor
+                        color: selected ? week.accent : record.nested ? Qt.tint(week.panelColor,surfaceColor) : surfaceColor
                         Rectangle {x:4;y:8;width:3;height:Math.max(0,parent.height-16);radius:1;color:eventBlock.eventTint;opacity:eventBlock.record.hasNested?.55:.9}
                         z:dragMouse.drag.active?20:(record.nested?4:3)
                         Drag.active:dragMouse.drag.active;Drag.keys:["liquid-calendar-event"];Drag.source:eventBlock;Drag.hotSpot.x:width/2;Drag.hotSpot.y:8
+                        // Keep the text in one uninterrupted part of the block.
+                        readonly property var textArea: {
+                            var top = 0, best = {top:0, height:0}
+                            var start = Cal.clockMinutes(record.event.time) - (record.carry ? 1440 : 0)
+                            for (var pause of record.event.breaks || []) {
+                                var y = (start+pause.offset)*timeline.hourHeight/60 - homeY
+                                if (y >= height) break
+                                if (y-top >= 48) return {top:top,height:y-top}
+                                if (y-top > best.height) best = {top:top,height:y-top}
+                                top = Math.max(top,y+pause.minutes*timeline.hourHeight/60)
+                            }
+                            return height-top > best.height ? {top:top,height:height-top} : best
+                        }
                         Column {
-                            anchors.fill:parent;anchors.margins:eventBlock.height<38?3:8;anchors.leftMargin:11;spacing:3
-                            BalancedTitle {fullTextHint:false;width:parent.width;maximumLineCount:eventBlock.height>=70&&!eventBlock.record.hasNested?2:1;sourceText:eventBlock.record.title;textFormat:Text.PlainText;color:eventBlock.foreground;font.pixelSize:eventBlock.width<120?13:15;font.weight:Font.DemiBold;elide:Text.ElideRight}
-                            Label {width:parent.width;visible:eventBlock.height>38;text:(eventBlock.record.carry?"Continued · ":"")+eventBlock.record.time+"–"+(Math.floor(eventBlock.record.end/60)<10?"0":"")+Math.floor(eventBlock.record.end/60)+":"+(eventBlock.record.end%60<10?"0":"")+(eventBlock.record.end%60);color:eventBlock.detail;font.pixelSize:13;font.features:({"tnum":1});elide:Text.ElideRight}
-                            Label {visible:eventBlock.height>85&&!!eventBlock.group.id&&!eventBlock.record.hasNested&&!eventBlock.record.nested;width:parent.width;text:eventBlock.group.label;color:eventBlock.detail;font.pixelSize:12;elide:Text.ElideRight}
-                            Label {visible:eventBlock.height>95&&eventBlock.record.conflict&&!eventBlock.record.hasNested;width:parent.width;text:"Overlap";color:week.danger;font.pixelSize:9;elide:Text.ElideRight}
+                            readonly property real inset: eventBlock.textArea.height < 38 ? 3 : 8
+                            x:11; y:eventBlock.textArea.top+inset; spacing:3; clip:true
+                            width:Math.max(0,eventBlock.width-x-inset)
+                            height:Math.max(0,eventBlock.textArea.height-inset)
+                            BalancedTitle {fullTextHint:false;width:parent.width;maximumLineCount:eventBlock.textArea.height>=70&&!eventBlock.record.hasNested?2:1;sourceText:eventBlock.record.title;textFormat:Text.PlainText;color:eventBlock.foreground;font.pixelSize:eventBlock.width<120?Theme.type.body:Theme.type.title;font.weight:Font.DemiBold;elide:Text.ElideRight}
+                            Label {width:parent.width;visible:eventBlock.textArea.height>38;text:(eventBlock.record.carry?"Continued · ":"")+eventBlock.record.time+"–"+(Math.floor(eventBlock.record.end/60)<10?"0":"")+Math.floor(eventBlock.record.end/60)+":"+(eventBlock.record.end%60<10?"0":"")+(eventBlock.record.end%60);color:eventBlock.detail;font.pixelSize:13;font.features:({"tnum":1});elide:Text.ElideRight}
+                            Label {visible:eventBlock.textArea.height>85&&!!eventBlock.group.id&&!eventBlock.record.hasNested&&!eventBlock.record.nested;width:parent.width;text:eventBlock.group.label;color:eventBlock.detail;font.pixelSize:12;elide:Text.ElideRight}
+                            Label {visible:eventBlock.textArea.height>95&&eventBlock.record.conflict&&!eventBlock.record.hasNested;width:parent.width;text:"Overlap";color:week.danger;font.pixelSize:Theme.type.caption;elide:Text.ElideRight}
+                        }
+                        Repeater {
+                            model: eventBlock.record.event.breaks || []
+                            delegate: Rectangle {
+                                id: pauseBand
+                                objectName: "breakBand"
+                                required property var modelData
+                                readonly property var source: eventBlock.record.event
+                                readonly property int first: Cal.clockMinutes(source.time) + modelData.offset - (eventBlock.record.carry ? 1440 : 0)
+                                readonly property int last: first + modelData.minutes
+                                readonly property string interval: Cal.endTime(source.time,modelData.offset) + "–" + Cal.endTime(source.time,modelData.offset+modelData.minutes)
+                                visible: first < 1440 && last > 0
+                                y: Math.max(0, first * timeline.hourHeight / 60 - eventBlock.homeY)
+                                height: Math.max(1, Math.min(1440,last) * timeline.hourHeight / 60 - eventBlock.homeY - y)
+                                width: eventBlock.width
+                                color: week.panelColor
+                                Accessible.name: "Break " + interval
+                            }
                         }
                         MouseArea {
                             id:dragMouse;anchors.fill:parent;hoverEnabled:true;drag.smoothed:false;drag.target:eventBlock.record.carry?null:eventBlock;drag.minimumX:timeline.gutter;drag.maximumX:timeContent.width-eventBlock.width;drag.minimumY:0;drag.maximumY:timeContent.height-eventBlock.height
                             onReleased:{eventBlock.Drag.drop();eventBlock.x=Qt.binding(function(){return eventBlock.homeX;});eventBlock.y=Qt.binding(function(){return eventBlock.homeY;});}
                             onClicked: week.selectedKey = week.keyFor(eventBlock.record)
-                            onDoubleClicked:week.editRequested(eventBlock.record.id,eventBlock.record.occurrenceDate)
+                            onDoubleClicked: {
+                                var bounds = eventBlock.mapToItem(week, 0, 0, eventBlock.width, eventBlock.height)
+                                week.editRequested(eventBlock.record.id,eventBlock.record.occurrenceDate,bounds)
+                            }
                         }
-                        ToolTip.visible:dragMouse.containsMouse&&!dragMouse.drag.active;ToolTip.delay:400;ToolTip.text:record.time+" · "+record.title+(record.nested?"\nWithin: "+record.parentTitle:record.hasNested?"\nContains a linked event":"")+(group.id?"\n"+group.label+" · "+group.peers.map(function(e){return e.title;}).join(", "):"")+(record.conflict?"\nOverlaps another event":"")+"\nDouble-click to edit"
+                        ToolTip.visible:dragMouse.containsMouse&&!dragMouse.drag.active;ToolTip.delay:400;ToolTip.text:record.time+" · "+record.title+(record.event.breaks?.length?"\n"+Cal.breakLabel(record.event):"")+(record.nested?"\nWithin: "+record.parentTitle:record.hasNested?"\nContains a linked event":"")+(group.id?"\n"+group.label+" · "+group.peers.map(function(e){return e.title;}).join(", "):"")+(record.conflict?"\nOverlaps another event":"")+"\nDouble-click to edit"
                     }
                 }
             }

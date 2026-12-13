@@ -8,11 +8,11 @@ It is a planning draft, not a delivery promise. Features and priorities may chan
 
 | Version | Focus | Planned features | Status |
 | --- | --- | --- | --- |
-| **0.1.0** | First public beta | Calendar, tasks, agenda and local storage | Released; last bug-fix beta: [`0.1.1-beta.1`](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.1.1-beta.1) |
-| **0.2.0** | Task organization | Priorities, checklists and projects | Released 2026-10-28: [`0.2.0-beta.1`](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.2.0-beta.1) |
-| **0.3.0** | Faster event creation | Quick entry, improved date and time selection, and event templates | Released 2026-10-28 as [`0.3.6-beta.1`](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.6-beta.1) |
-| **0.4.0** | Flexible daily planning | Custom working hours, breaks, and splitting tasks across multiple time blocks | Planned |
-| **0.5.0** | Multiple calendars | Show and hide separate personal, work and custom calendars | Planned |
+| **0.1.0** | First public beta | Calendar, tasks, agenda and local storage | Released; last bug-fix beta: [`0.1.1-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.1.1-beta.1) |
+| **0.2.0** | Task organization | Priorities, checklists and projects | Released 2026-10-28: [`0.2.0-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.2.0-beta.1) |
+| **0.3.0** | Faster event creation | Quick entry, improved date and time selection, and event templates | Released 2026-10-28 as [`0.3.6-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.6-beta.1) |
+| **0.4.0** | Flexible daily planning | Custom working hours and splitting tasks across multiple time blocks | In progress. Breaks shipped in 0.3.11 |
+| **0.5.0** | Multiple calendars | Show and hide separate personal, work and custom calendars | Delivered in 0.3.10 |
 | **0.6.0** | Import and sharing | ICS import with a preview and duplicate detection | Planned |
 | **0.7.0** | Better reminders | Snooze and multiple reminders per event | Planned |
 | **0.8.0** | Synchronization | CalDAV integration and clear handling of synchronization conflicts | Planned |
@@ -23,7 +23,7 @@ English remains the primary interface language. The language milestone introduce
 
 ## Bug-fix releases and version naming
 
-The current beta is **0.3.10**, introducing the Lyven rebrand, revised navigation and multiple local calendars. The next milestone is **0.4.0**, with configurable planning hours, breaks and task splitting. See the [release record](docs/RELEASE_0.3.6.md).
+The current beta is **0.3.11**. It adds time ranges, breaks and custom colors to the local calendars introduced in 0.3.10.
 
 Each beta milestone can receive bug-fix releases as needed. These do not count as additional milestones in the ten-beta roadmap.
 
@@ -48,7 +48,7 @@ After **0.10.0 Beta**, release candidates can be published as `1.0.0-rc.1`, `1.0
 
 ## Feedback and contributions
 
-Share feature suggestions and reproducible bug reports through [GitHub Issues](https://github.com/jonas101201/liquid-calendar/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
+Share feature suggestions and reproducible bug reports through [GitHub Issues](https://github.com/jonas101201/Lyven-calendar/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## Development patch tracking
 
@@ -60,11 +60,11 @@ The maintenance refactor was published on 28 October 2026 as **0.3.8.1**. The 0.
 
 ## 0.3.9 interface and editing update
 
-Released on **29 October 2026** as [0.3.9](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9). This update improves the existing 0.3.x interface and editing workflow; it does not complete the planned 0.4.0 flexible-planning milestone.
+Released on **29 October 2026** as [0.3.9](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9). This update improves the existing 0.3.x interface and editing workflow; it does not complete the planned 0.4.0 flexible-planning milestone.
 
 ## 0.3.9.1 interaction fixes
 
-Released on **29 October 2026** as [0.3.9.1](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.1). This patch adds held-pointer dragging to the Month/Week selector and fixes month-view occurrence editing and overnight continuations. The next feature milestone remains 0.4.0.
+Released on **29 October 2026** as [0.3.9.1](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.1). This patch adds held-pointer dragging to the Month/Week selector and fixes month-view occurrence editing and overnight continuations. The next feature milestone remains 0.4.0.
 
 ## 0.3.9.2 merge and display corrections
 
@@ -72,16 +72,16 @@ Source updated on **30 October 2026**. Reworks previously incorrect merging and 
 
 ## 0.3.9.2 Beta 2
 
-Released on **30 October 2026** as [0.3.9.2 Beta 2](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.2-beta.2). Publishes the corrected event-linking source and first separate Flatpak beta, including sandbox storage and desktop portals. This remains maintenance of the third milestone; the next feature milestone is 0.4.0.
+Released on **30 October 2026** as [0.3.9.2 Beta 2](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.2-beta.2). Publishes the corrected event-linking source and first separate Flatpak beta, including sandbox storage and desktop portals. This remains maintenance of the third milestone; the next feature milestone is 0.4.0.
 
 ## 0.3.9.3 reliability fixes
 
-Released on **31 October 2026** as [0.3.9.3](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.3). Fixes interrupted daily backups, nested-event horizontal drag time drift and Flatpak autostart request lifetime. The next feature milestone remains 0.4.0. See [the release record](docs/RELEASE_0.3.9.3.md).
+Released on **31 October 2026** as [0.3.9.3](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.3). Fixes interrupted daily backups, nested-event horizontal drag time drift and Flatpak autostart request lifetime. The next feature milestone remains 0.4.0. See [the release record](docs/RELEASE_0.3.9.3.md).
 
 ## 0.3.9.4 task files and calendar polish
 
-Released on **2 November 2026** as [0.3.9.4](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.4). Adds local task attachments with portable JSON backups, command search, shortcut help, Undo feedback, balanced titles, continuous contours, stable refresh positions, cancellable background JSON imports and retargetable dialog motion. It does not complete the configurable-planning features scheduled for 0.4.0. See [the release record](docs/RELEASE_0.3.9.4.md).
+Released on **2 November 2026** as [0.3.9.4](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.4). Adds local task attachments with portable JSON backups, command search, shortcut help, Undo feedback, balanced titles, continuous contours, stable refresh positions, cancellable background JSON imports and retargetable dialog motion. It does not complete the configurable-planning features scheduled for 0.4.0. See [the release record](docs/RELEASE_0.3.9.4.md).
 
 ## 0.3.9.5 reminder maintenance
 
-Released on **9 November 2026** as [0.3.9.5](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5). Fixes literal title handling and UI blocking during native reminder delivery, with asynchronous completion, timeout/retry tracking and real-process regressions. The next feature milestone remains 0.4.0. See [the audit](docs/BUG_AUDIT_0.3.9.5.md).
+Released on **9 November 2026** as [0.3.9.5](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.5). Fixes literal title handling and UI blocking during native reminder delivery, with asynchronous completion, timeout/retry tracking and real-process regressions. The next feature milestone remains 0.4.0. See [the audit](docs/BUG_AUDIT_0.3.9.5.md).

@@ -2,7 +2,7 @@
 
 Release date: **28 October 2026**.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.7-beta.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.7-beta.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
 
 ## Bug fixes
 

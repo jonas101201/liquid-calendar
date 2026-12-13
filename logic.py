@@ -9,6 +9,7 @@ import hashlib
 import json
 import unicodedata
 import uuid
+import re
 
 MAX_EVENTS = 10_000
 MAX_ATTACHMENT_BYTES=10*1024*1024
@@ -34,7 +35,6 @@ MONTHS = ['January','February','March','April','May','June','July','August','Sep
 GERMAN_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 
 def parse(value):
-    import re
     if not isinstance(value,str) or not re.fullmatch(r'[1-9]\d{3}-\d{2}-\d{2}',value):raise ValueError("Enter the date as YYYY-MM-DD.")
     return dt.date.fromisoformat(value)
 
@@ -47,9 +47,29 @@ def fingerprint(value):
 def is_undated(e):
     return e.get("task") is True and e.get("date")=="" and e.get("time")==""
 
+def validate_color(value):
+    if not isinstance(value,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',value):
+        raise ValueError("Use a six-digit HEX color such as #2796BF.")
+
 def validate_calendar(name):
     if not isinstance(name,str) or not 1<=len(name)<=48 or name.strip()!=name or not name.isprintable():
         raise ValueError("Enter a calendar name of 1–48 printable characters.")
+
+def validate_breaks(event):
+    # Offsets travel with the event when moving a block or one occurrence.
+    pauses = event.get('breaks', [])
+    if not isinstance(pauses, list) or (pauses and (event['allDay'] or not event['time'])):
+        raise ValueError('Breaks require a timed entry.')
+    end = 0
+    for pause in pauses:
+        if not isinstance(pause, dict) or set(pause) != {'offset', 'minutes'}:
+            raise ValueError('Invalid break.')
+        start, length = pause['offset'], pause['minutes']
+        if type(start) is not int or type(length) is not int or start < max(1,end) or length < 1:
+            raise ValueError('Breaks must be ordered and cannot overlap.')
+        end = start + length
+        if end >= event['minutes']:
+            raise ValueError('Breaks must be inside the event.')
 
 def validate(events):
     if not isinstance(events,list) or len(events)>MAX_EVENTS:
@@ -59,6 +79,7 @@ def validate(events):
         if not isinstance(e,dict):raise ValueError("Invalid entry.")
         if not isinstance(e.get('id'),str) or not e['id'] or len(e['id'])>150 or e['id'] in ids:raise ValueError("Invalid or duplicate event ID.")
         ids.add(e['id'])
+        if 'eventColor' in e:validate_color(e['eventColor'])
         if 'calendar' in e:validate_calendar(e['calendar'])
         if 'groupId' in e and (not isinstance(e['groupId'],str) or not 1<=len(e['groupId'])<=150):raise ValueError('Invalid event group.')
         if not isinstance(e.get('title'),str) or not e['title'].strip() or len(e['title'])>200:raise ValueError("Enter a title of up to 200 characters.")
@@ -69,6 +90,7 @@ def validate(events):
             if not isinstance(e.get('date'),str) or len(e['date'])!=10 or parse(e['date']).isoformat()!=e['date']:raise ValueError("Invalid date.")
             if not isinstance(e.get('time'),str) or len(e['time'])!=5 or dt.time.fromisoformat(e['time']).isoformat(timespec='minutes')!=e['time']:raise ValueError("Invalid time.")
         if type(e.get('minutes')) is not int or not 5<=e['minutes']<=1440:raise ValueError('Duration must be between 5 and 1440 minutes.')
+        if 'breaks' in e:validate_breaks(e)
         if e.get('repeat') not in ['none','daily','weekly','monthly','yearly']:raise ValueError("Invalid repeat setting.")
         if 'weekdays' in e:
             days=e['weekdays']
@@ -223,7 +245,6 @@ def instances(events,start,days,kind='all',category=-1):
     return result
 
 def date_hints(text,today):
-    import re
     q=normalize(text).strip();result=[]
     if not q:return result
     def put(day,label,kind='day'):
@@ -258,7 +279,6 @@ def search(events,text,today,kind='all',category=-1):
     offset=relative_offsets.get(normalize(text).strip())
     try:relative_target=today+dt.timedelta(days=offset) if offset is not None else None
     except OverflowError:return []
-    import re
     explicit_hints=date_hints(text,today) if re.fullmatch(r'(?:[1-9]\d{3}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}(?:\.\d{4})?\.?)',text.strip()) else []
     exact_target=relative_target or (parse(explicit_hints[0]['date']) if explicit_hints else None)
     for e in events:
@@ -363,7 +383,6 @@ def new_event(day):
 
 def quick_entry(text,today,default_date=None):
     """Parse explicit dates/times; return a draft for review, never write it."""
-    import re
     if not isinstance(text,str) or not text.strip() or len(text)>500:raise ValueError('Enter an event of up to 500 characters.')
     remaining=text.strip();draft=new_event(default_date or today)
     def take(pattern):
@@ -390,8 +409,17 @@ def quick_entry(text,today,default_date=None):
             weekdays={normalize(name):i for nameset in [WEEKDAYS,GERMAN_WEEKDAYS] for i,name in enumerate(nameset)}
             day=today+dt.timedelta(days=(weekdays[q]-today.weekday())%7)
         draft['date']=day.isoformat()
+    interval=take(r'(?<!\w)(?:(?:from|von|at|um)\s+)?(\d{1,2}):(\d{2})\s*(?:[-–—]|bis|to)\s*(\d{1,2}):(\d{2})(?![\w:])')
+    if interval:
+        if duration:raise ValueError('Choose an end time or a duration.')
+        h,m,end_h,end_m=map(int,interval.groups())
+        if max(h,end_h)>23 or max(m,end_m)>59:raise ValueError('Use valid times, e.g. 09:30–11:00.')
+        draft['time']=f'{h:02d}:{m:02d}'
+        draft['minutes']=((end_h-h)*60+end_m-m)%1440 or 1440
+        if draft['minutes']<5:raise ValueError('Choose an end at least 5 minutes after the start.')
     clock=take(r'(?<!\w)(?:(?:at|um)\s+)?(?:(?P<ampmh>\d{1,2})(?::(?P<ampmm>\d{2}))?\s*(?P<period>am|pm)|(?P<hour>\d{1,2}):(?P<minute>\d{2})|(?P<uhr>\d{1,2})\s*Uhr)(?!\w)')
     if clock:
+        if interval:raise ValueError('Use one time range per event.')
         hour=int(clock['ampmh'] or clock['hour'] or clock['uhr']);minute=int(clock['ampmm'] or clock['minute'] or 0)
         if clock['period']:
             if not 1<=hour<=12:raise ValueError('Use 1–12 with am/pm.')
@@ -400,7 +428,7 @@ def quick_entry(text,today,default_date=None):
         draft['time']=f'{hour:02d}:{minute:02d}'
     all_day=take(r'(?<!\w)(all day|ganztägig|ganztaegig)(?!\w)')
     if all_day:
-        if clock:raise ValueError('Choose either all day or a start time.')
+        if clock or interval:raise ValueError('Choose either all day or a start time.')
         draft['allDay']=True
     # Recognizable but incomplete input must not silently become a different event.
     if re.search(r'(?<!\w)(?:at|um)\s+\d|\d{1,2}:\d|\b(?:for|für|fuer)\s+\d',remaining,re.I):raise ValueError('Check the time or duration. Try “tomorrow 15:00 Dentist for 45m”.')
@@ -412,6 +440,7 @@ def template_from_event(name,event,ident=None):
     validate([event])
     if event['task']:raise ValueError('Templates currently support events. Tasks stay in the task editor.')
     defaults={key:copy.deepcopy(event.get(key,10 if key=='reminder' else None)) for key in TEMPLATE_FIELDS}
+    if event.get('breaks'):defaults['breaks']=copy.deepcopy(event['breaks'])
     return dict(id=ident or uuid.uuid4().hex,name=name.strip(),event=defaults)
 
 def event_from_template(template,day):
@@ -425,7 +454,7 @@ def validate_templates(templates):
         if not isinstance(t['id'],str) or not 0<len(t['id'])<=150 or t['id'] in ids:raise ValueError('Invalid template ID.')
         ids.add(t['id'])
         if not isinstance(t['name'],str) or not t['name'].strip() or len(t['name'])>80:raise ValueError('Invalid template name.')
-        if not isinstance(t['event'],dict) or set(t['event'])!=set(TEMPLATE_FIELDS):raise ValueError('Invalid template fields.')
+        if not isinstance(t['event'],dict) or set(t['event'])-{'breaks'}!=set(TEMPLATE_FIELDS):raise ValueError('Invalid template fields.')
         event_from_template(t,dt.date(2000,1,1))
     return templates
 

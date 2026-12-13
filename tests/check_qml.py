@@ -147,13 +147,13 @@ for theme in ['dark','light']:
  b.setTheme(theme)
  for view in ['today','week','agenda','month','tasks','search','settings']:
   b.setView(view);settle();QQuickWindow.grabWindow(win).save(str(out/f'{theme}-{view}.png'))
-# Calendar owns both presentations and remembers the last one across navigation.
-assert expr('navigationItems.count')==5
+# Calendar owns all three presentations and remembers the last one across navigation.
+assert expr('navigationItems.count')==4
 assert expr('navigationItems.model.some(function(item){return item.id==="week";})') is False
 b.selectDate('2026-10-28');b.setView('month');settle()
 expr('calendarWeekButton.clicked()');settle();assert b.view=='week'
-assert expr('navigationItems.itemAt(1).primary') is True
-b.setView('tasks');expr('navigationItems.itemAt(1).clicked()');settle();assert b.view=='week'
+assert expr('navigationItems.itemAt(0).primary') is True
+b.setView('tasks');expr('navigationItems.itemAt(0).clicked()');settle();assert b.view=='week'
 expr('calendarMonthButton.clicked()');settle();assert b.view=='month'
 assert expr('editorSurface.mode')==0
 expr('editorSurface.navigate(1)');settle();assert b.selected=='2026-11-01'
@@ -339,12 +339,19 @@ assert expr('editorSurface.review('+json.dumps('datePicker.monthDate.getFullYear
 expr('editorSurface.review("datePicker.close()")')
 
 expr('editorSurface.review('+json.dumps('timePicker.openFor("23:55");timePicker.choose()')+')');settle()
-assert expr('editorSurface.review("timeField.text")')=='23:55'
+assert expr('editorSurface.review("timeRange.start")')=='23:55'
+expr('editorSurface.review("timeRange.pick(true)")');settle()
+assert expr('editorSurface.review("timePicker.ending")')
+expr('editorSurface.review('+json.dumps('timePicker.openFor("00:40",true);timePicker.choose()')+')');settle()
+assert expr('editorSurface.review("timeRange.minutes")')==45
+expr('editorSurface.review('+json.dumps('timeRange.setEnd("23:57");saveButton.clicked()')+')')
+assert st.read()==[] and expr('editorSurface.review("editor.validation.length>0")')
+expr('editorSurface.review('+json.dumps('timeRange.setEnd("00:40")')+')')
 expr('editorSurface.review("editorToolsButton.clicked();templateButton.triggered();editorActions.close()")');settle()
 expr('editorSurface.review('+json.dumps('templateNameField.text="Dentist visit";saveTemplateButton.clicked()')+')');settle()
 assert len(b.templates)==1 and st.read()==[]
 expr('editorSurface.review("saveButton.clicked()")');settle()
-assert len(st.read())==1 and st.read()[0]['time']=='23:55'
+assert len(st.read())==1 and st.read()[0]["time"]=="23:55" and st.read()[0]["minutes"]==45
 original=st.read()[0];b.selectDate('2033-01-05');expr('templateLibrary.open()');settle()
 expr('templateList.itemAtIndex(0).children[1].clicked()');settle()
 assert expr('editorSurface.review("dateField.text")')=='2033-01-05'
@@ -403,7 +410,7 @@ b.undo();assert next(e for e in st.read() if e['id']==a['id'])==linked_snapshot
 b.commit([a,c]);assert sorted(st.read(),key=lambda e:e['id'])==[a,c]
 # Unsaved form changes enter the preview and commit together; Cancel writes nothing.
 b.edit(a['id'],a['date'],False);settle(220)
-expr('editorSurface.review('+json.dumps('titleField.text="Unsaved design";timeField.text="08:30";durationField.value=120;categoryBox.currentIndex=3;locationField.text="New studio";notesField.text="Unsaved note";root.openMerge()')+')');settle(220)
+expr('editorSurface.review('+json.dumps('titleField.text="Unsaved design";timeRange.load("08:30",120);categoryBox.currentIndex=3;locationField.text="New studio";notesField.text="Unsaved note";root.openMerge()')+')');settle(220)
 assert expr('editorSurface.review("mergeDialog.preview.events[0].title")')=='Unsaved design'
 assert expr('editorSurface.review("mergeDialog.preview.events[0].minutes")')==120
 assert expr('editorSurface.review("mergeDialog.preview.events[0].notes")')=='Unsaved note'
@@ -514,7 +521,7 @@ def click_calendar_control(name):
  control=find_calendar_control(win.contentItem(),name);assert control is not None and control.isVisible()
  point=control.mapToScene(QPointF(control.width()/2,control.height()/2))
  QTest.mouseClick(win,Qt.LeftButton,Qt.NoModifier,QPoint(round(point.x()),round(point.y())));settle(260)
-assert 'Continued · 00:00 · 90 min' in find_calendar_control(win.contentItem(),'calendarEntryDetails').property('text')
+assert 'Continued · 00:00–01:30' in find_calendar_control(win.contentItem(),'calendarEntryDetails').property('text')
 click_calendar_control('calendarEntryOpen')
 assert expr('editorSurface.review("editor.draftOriginal.occurrenceDate")')=='2026-11-04'
 assert expr('editorSurface.review("editor.draftOriginal.repeat")')=='none'
@@ -560,4 +567,49 @@ assert not b.configureCalendar('Work',b.calendarPalette[2],True)
 assert len(b.dayItems)==2 and len(b.weekItems)==2
 assert next(r for r in b.dayItems if r['id']=='existing')['calendarColor']==b.calendarPalette[2]
 print('Calendar creation, assignment, filtering and preservation during edits passed.')
+b.edit('existing',today.isoformat(),False);settle()
+expr('editorSurface.review("eventColorButton.clicked()")');settle(300)
+assert expr('win.activeFocusItem.objectName')=='hexColorInput'
+expr('win.activeFocusItem.text="invalid"');QTest.keyClick(win,Qt.Key_Return);settle()
+assert expr('win.activeFocusItem.objectName')=='hexColorInput'
+expr('win.activeFocusItem.text="#1D92B4"');QTest.keyClick(win,Qt.Key_Return);settle()
+assert expr('editorSurface.review("editor.customColor")')=='#1d92b4'
+expr('editorSurface.review("saveButton.clicked()")');settle()
+assert next(e for e in st.read() if e['id']=='existing')['eventColor']=='#1d92b4'
+assert not b.configureCalendar('Work','#CE5933',True)
+assert next(r for r in b.weekItems if r['id']=='existing')['calendarColor']=='#1d92b4'
+b.edit('existing',today.isoformat(),False);settle()
+expr('editorSurface.review('+json.dumps('eventColorButton.chosen("");saveButton.clicked()')+')');settle()
+assert next(r for r in b.dayItems if r['id']=='existing')['calendarColor']=='#ce5933'
+assert 'eventColor' not in next(e for e in st.read() if e['id']=='existing')
+print('Custom HEX picker, validation, event override, persistence and reset passed.')
+# Arbitrary breaks are part of the entry, including repeats and their templates.
+b.setView('week');b.selectDate(today.isoformat());b.commit([]);settle()
+def edit_expr(code):
+ return expr('editorSurface.review('+json.dumps(code)+')')
+expr('editorSurface.openEvent(null)');settle()
+edit_expr('titleField.text="Workshop";timeRange.load("07:45",195);addBreakButton.clicked()');settle()
+assert edit_expr('breakEditor.count')==1
+assert json.loads(edit_expr('JSON.stringify(breakEditor.ranges())'))==[dict(offset=90,minutes=15)]
+edit_expr('addBreakButton.clicked()');settle()
+def enter_break(name,value):
+ field=find_calendar_control(win.contentItem(),name)
+ assert field is not None
+ field.forceActiveFocus();QTest.keyClick(win,Qt.Key_A,Qt.ControlModifier)
+ for c in value:QTest.keyClick(win,Qt.Key(ord(c)))
+ settle(40)
+enter_break('breakStart1','09:20');enter_break('breakEnd1','09:45')
+edit_expr('saveButton.clicked()');settle()
+assert edit_expr('editor.visible && !!editor.validation') and not st.read()
+enter_break('breakStart1','10:15');enter_break('breakEnd1','10:25')
+edit_expr('saveButton.clicked()');settle()
+assert st.read()[0]['breaks']==[dict(offset=90,minutes=15),dict(offset=150,minutes=10)]
+band=find_calendar_control(win.contentItem(),'breakBand')
+assert band is not None and abs(band.height()-18)<.01 and not band.childItems()
+b.edit(st.read()[0]['id'],today.isoformat(),False);settle()
+assert edit_expr('breakEditor.count')==2
+find_calendar_control(win.contentItem(),'removeBreak1').clicked.emit();settle()
+edit_expr('saveButton.clicked()');settle()
+assert st.read()[0]['breaks']==[dict(offset=90,minutes=15)]
+print('Multiple custom breaks, overlap guard, blank timeline gap and removal passed.')
 win.close();engine.deleteLater();settle();assert not logs,logs

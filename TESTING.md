@@ -1,5 +1,9 @@
 # Testing
 
+## 0.3.11
+
+226 Python tests cover the source release, including range parsing and break persistence. The offscreen QML checks exercise custom HEX input, reset, multiple breaks, overlap validation, blank gaps and removal. Live Plasma integration still needs a desktop check.
+
 ## 0.3.10
 
 Run the Python suite and the Qt checks in the Tests workflow. The planner bridge tests cover calendar persistence, validation and removal. The QML checks exercise the three-way view switcher with and without motion and verify that editing visible entries preserves hidden ones.
@@ -52,7 +56,7 @@ The targeted post-release audit adds exact-day search, elapsed-minute planning, 
 
 ## Historical baseline: 0.3.6-beta.1
 
-The [current source tests](https://github.com/jonas101201/liquid-calendar/actions/runs/40774771194) passed on Python **3.10, 3.12 and 3.14**, including 122 Python tests, actual Qt checks, smoke launch and eight JavaScript suites. [Security analysis](https://github.com/jonas101201/liquid-calendar/actions/runs/40774765474) also passed. These results cover source snapshot [`ff0988d`](https://github.com/jonas101201/liquid-calendar/commit/ff0988d6478d9f260b5df96a2f1b85065ab7e908); final checks are associated with the release tag commit. Automated results do not certify every desktop environment.
+The [historical source tests](https://github.com/jonas101201/Lyven-calendar/actions/runs/40774771194) passed on Python **3.10, 3.12 and 3.14**, including 122 Python tests, actual Qt checks, smoke launch and eight JavaScript suites. [Security analysis](https://github.com/jonas101201/Lyven-calendar/actions/runs/40774765474) also passed. These results cover source snapshot [`ff0988d`](https://github.com/jonas101201/Lyven-calendar/commit/ff0988d6478d9f260b5df96a2f1b85065ab7e908); final checks are associated with the release tag commit. Automated results do not certify every desktop environment.
 
 0.3.x cumulative coverage:
 
@@ -82,7 +86,13 @@ From the repository root with requirements installed in a virtual environment:
 ```bash
 python -m unittest discover -s tests -p 'test_*.py' -v
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python tests/check_qml.py
+python scripts/sync_widget_sources.py --check
 python tests/check_widget_editor.py
+python tests/check_polish_details.py
+python tests/check_interaction_polish.py
+python tests/check_attachment_ui.py
+python tests/check_nested_events.py
+LIQUID_PORTAL_TEST_BUS=1 dbus-run-session -- python tests/check_desktop_portals.py
 python app.py --smoke-test
 ```
 
@@ -91,6 +101,7 @@ The smoke test automatically uses a temporary database. The QML check also creat
 For widget logic, install Node.js and run:
 
 ```bash
+node tests/test-attachments.cjs
 node tests/test-calendar.cjs
 node tests/test-search.cjs
 node tests/test-undated.cjs
@@ -121,7 +132,7 @@ The initial audit overstated the reachability of the calendar fallback Undo issu
 
 ## Historical baseline: 0.1.0-beta.1
 
-The first public beta had 48 Python tests and five JavaScript suites. Its hosted CI result is preserved [here](https://github.com/jonas101201/liquid-calendar/actions/runs/40687586088). Those historical counts do not describe the current beta.
+The first public beta had 48 Python tests and five JavaScript suites. Its hosted CI result is preserved [here](https://github.com/jonas101201/Lyven-calendar/actions/runs/40687586088). Those historical counts do not describe the current beta.
 
 ## 0.2.0 follow-up audit
 

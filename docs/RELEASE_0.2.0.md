@@ -2,7 +2,7 @@
 
 Release date: **28 October 2026**.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.2.0-beta.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.2.0-beta.1) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md)
 
 ## Verified scope
 
@@ -16,11 +16,11 @@ Release date: **28 October 2026**.
 
 ## Audit and CI evidence
 
-Audited feature snapshot: [`fee524e`](https://github.com/jonas101201/liquid-calendar/commit/fee524ee31f0de11a8d4efd3d2a8090c84de3346).
+Audited feature snapshot: [`fee524e`](https://github.com/jonas101201/Lyven-calendar/commit/fee524ee31f0de11a8d4efd3d2a8090c84de3346).
 
-- [Passing preparation tests on Python 3.10, 3.12 and 3.14](https://github.com/jonas101201/liquid-calendar/actions/runs/40734583186)
-- [Passing preparation security analysis](https://github.com/jonas101201/liquid-calendar/actions/runs/40734571556)
-- [Preparation pull request](https://github.com/jonas101201/liquid-calendar/pull/1)
+- [Passing preparation tests on Python 3.10, 3.12 and 3.14](https://github.com/jonas101201/Lyven-calendar/actions/runs/40734583186)
+- [Passing preparation security analysis](https://github.com/jonas101201/Lyven-calendar/actions/runs/40734571556)
+- [Preparation pull request](https://github.com/jonas101201/Lyven-calendar/pull/1)
 - [Five-issue audit and regression evidence](BUG_AUDIT_0.2.0.md)
 
 Resolved: stale project filters after Undo, quadratic project summaries, mismatched Unicode limits, inline checklists collapsing after each click, and partial project renames during concurrent edits. The earlier typed-step input correction is included too.

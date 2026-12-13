@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import "Theme.js" as Theme
 import "Calendar.js" as Cal
 
 Column {
@@ -27,12 +28,9 @@ Column {
         enabled: !!Cal.parse(Cal.key(Cal.month(month.page, step)))
         Accessible.name: step < 0 ? "Previous month" : "Next month"
         onClicked: month.page = Cal.month(month.page, step)
-        contentItem: Label {
-            text: parent.step < 0 ? "‹" : "›"
-            font.pixelSize: 22
-            color: month.ink
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+        contentItem: LyvenIcon {
+            glyph: parent.step < 0 ? Theme.paths.previous : Theme.paths.next
+            ink: month.ink
         }
         background: Rectangle {
             radius: 7

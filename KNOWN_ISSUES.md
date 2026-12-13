@@ -1,8 +1,14 @@
 # Known issues and beta limitations
 
-Applies to **Lyven Calendar 0.3.10** (beta prerelease). Last updated: **2026-12-13**.
+Applies to **Lyven Calendar 0.3.11** (beta prerelease). Last updated: **2026-12-13**.
 
 This page distinguishes current limitations from issues fixed in earlier beta versions. It is not a guarantee that the beta is free of bugs.
+
+## 0.3.11 breaks
+
+- Gaps in Week stay reserved for scheduling. List views display the full time range.
+- ICS export retains only the outer time range. Use JSON for breaks. Import skips IDs already present.
+- Update the companion widget with the application before editing entries with breaks.
 
 ## 0.3.10 local calendars
 
@@ -141,4 +147,4 @@ See the [changelog](CHANGELOG.md), [testing details](TESTING.md) and [roadmap](R
 
 ## Reporting a new issue
 
-Use [GitHub Issues](https://github.com/jonas101201/liquid-calendar/issues) and include your app version, OS/Plasma/Python versions, reproduction steps, and expected versus actual behavior. Use synthetic examples or redact private information; do not upload personal calendar databases.
+Use [GitHub Issues](https://github.com/jonas101201/Lyven-calendar/issues) and include your app version, OS/Plasma/Python versions, reproduction steps, and expected versus actual behavior. Use synthetic examples or redact private information; do not upload personal calendar databases.

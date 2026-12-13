@@ -2,24 +2,19 @@
 
 ## Current beta
 
-**Lyven Calendar 0.3.10** uses the existing application identifiers. A push to main with `[release]` in the commit message starts publication after the Tests workflow succeeds. The release workflow packages the tested commit, verifies checksums and publishes a prerelease. Do not pre-create the tag for this workflow.
+**Lyven Calendar 0.3.11** uses the existing application identifiers. A push to main with `[release]` in the commit message starts publication after the Tests workflow succeeds. The release workflow packages the tested commit, verifies checksums and publishes a prerelease. Do not pre-create the tag for this workflow.
 
-## Previous beta
+## Previous releases
 
-**Liquid Calendar 0.3.9.5** is the beta prerelease dated **9 November 2026**.
-
-- [Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5)
-- [Release record](docs/RELEASE_0.3.9.5.md) and [release notes](RELEASE_NOTES.md).
-- Native source ZIP/TAR archives, a separate Flatpak bundle, its build receipt and SHA256SUMS are provided. Earlier tags/assets remain unchanged.
-
-The previous [0.3.9.2 Beta 2](docs/RELEASE_0.3.9.2_BETA_2.md) introduced the separate Flatpak package.
+- [Lyven Calendar 0.3.10](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.10) introduced the new branding and multiple calendars.
+- [Liquid Calendar 0.3.9.5](docs/RELEASE_0.3.9.5.md) was the last release under the previous name.
 
 ## Previous packaged beta: 0.3.9.1
 
 **0.3.9.1** is published as **Liquid Calendar 0.3.9.1** (beta prerelease) on **29 October 2026**.
 
-- [Public repository](https://github.com/jonas101201/liquid-calendar)
-- [Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.1)
+- [Public repository](https://github.com/jonas101201/Lyven-calendar)
+- [Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.1)
 - [Release record](docs/RELEASE_0.3.9.1.md) and [follow-up audit](docs/BUG_AUDIT_0.3.9_FOLLOWUP.md).
 
 The release includes source ZIP and TAR archives plus SHA256SUMS. It is marked as a prerelease. Published tags and assets identify fixed snapshots; documentation updates on main do not replace an existing release archive.
@@ -43,15 +38,15 @@ Version **0.3.8.1** was released on 28 October 2026. The earlier 0.3.8-beta.1 pr
 ## Preparing a future release
 
 1. Choose the next version using ROADMAP.md. Bug fixes increment the patch version; feature milestones increment the minor version.
-2. Update VERSION and companion-widget/metadata.json together, followed by README.md, CHANGELOG.md, RELEASE_NOTES.md, KNOWN_ISSUES.md and TESTING.md as applicable.
+2. Update the Flatpak AppStream metadata, VERSION and companion-widget/metadata.json together, followed by README.md, CHANGELOG.md, RELEASE_NOTES.md, KNOWN_ISSUES.md and TESTING.md as applicable.
 3. Regenerate synthetic-data screenshots if the UI/version display changed: `python scripts/screenshots.py` with the development Qt environment active.
 4. Run the checks in TESTING.md. Record what actually passed and any checks not performed.
-5. Commit the reviewed source on main, then create the matching version tag on that exact commit. For example, after selecting a new VERSION, use `git tag -a "v$(cat VERSION)" -m "Liquid Calendar $(cat VERSION)"`.
-6. Publish the new tag as a prerelease and attach archives built from that same source snapshot.
+5. Open a release pull request against main. After checks pass, include `[release]` in the merge commit title.
+6. Wait for Tests on main and Publish tested beta. Verify the tag, published assets and SHA256SUMS. CI creates the tag automatically.
 
 Do not move an already published tag or replace its downloads to conceal later changes. Release another patch or beta iteration instead. Historical version numbers belong in the changelog and previous-release references.
 
-## Through the GitHub CLI
+## Manual fallback through the GitHub CLI
 
 Install the official GitHub CLI (https://cli.github.com/), authenticate with `gh auth login`, then run from a clean, reviewed and tagged repository:
 
@@ -67,7 +62,7 @@ The script uses your authenticated personal account. To select an organization w
 
 The script builds the archives, pushes main and its version tag, and creates a prerelease. It checks that HEAD matches the tag, rejects an unrelated origin and refuses to replace an existing release. Do not rerun it to overwrite 0.2.0-beta.1.
 
-## Through the web interface
+## Manual fallback through the web interface
 
 1. Open the existing repository's Releases page and choose **Draft a new release**.
 2. Select the new version tag and verify its commit.

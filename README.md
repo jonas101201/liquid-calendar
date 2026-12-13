@@ -2,21 +2,27 @@
 
 A local desktop calendar and task planner for **Fedora Linux / KDE Plasma 6**. English interface, no account required.
 
-**Current beta: 0.3.10** · Released **2026-12-13** · **GPL-3.0-or-later**
+**Current beta: 0.3.11** · Released **2026-12-13** · **GPL-3.0-or-later**
 
-[Download 0.3.10](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.10) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
+[Download 0.3.11](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
 ![Today view with synthetic example data](docs/screenshots/today.png)
 
-**Liquid Calendar is now Lyven Calendar.** The time since the last update went into the redesign and rebrand. Version 0.3.10 introduces multiple local calendars, a simpler sidebar and a single Day, Month and Week switcher.
+## New in 0.3.11
 
-**0.3.9.4** adds copied task file attachments, command search, balanced titles, continuous glass contours and background JSON imports with progress and cancellation. Refreshes preserve your position and expanded checklists; dialog animations can reverse smoothly. See [what changed](RELEASE_NOTES.md), [task files](docs/TASK_ATTACHMENTS.md) and [interaction improvements](docs/UX_POLISH.md).
+Enter **From** and **To** times, add breaks and choose custom colors for calendars or individual entries. Use Quick add for ranges such as `tomorrow 07:45-11:00 Workshop`. The [Lyven UI guide](docs/LYVEN_UI.md) explains how to reuse the controls in other Qt Quick apps.
+
+[Event editor](docs/screenshots/event-editor.png) · [Color picker](docs/screenshots/colors.png) · [Week view](docs/screenshots/week.png)
+
+### Breaks inside timed entries
+
+Choose **+ Break** to add one or more start and end times inside a scheduled event or task. Use × to remove a break. Breaks appear as blank gaps in Week. The full block remains reserved for availability checks and reminders. Dragging a block moves its breaks with it. For recurring entries, edit the series to apply a break to every occurrence. JSON backups retain breaks. ICS exports retain the overall time block only.
 
 ## Multiple local calendars
 
 Open **My calendars** in the sidebar to add a calendar, pick a color or remove an empty custom calendar. Use the checkmarks to show or hide entries. Existing entries belong to **Personal**. With multiple calendars, use the **Calendar** field in the event or task editor to move an entry. New entries start in the first visible calendar.
 
-Visibility applies to the desktop app, including search and tasks. Hidden entries still reserve time, send reminders and appear in exports and the Plasma widget. JSON backups keep each entry’s calendar name. Colors, visibility and empty calendars are local settings included in the SQLite backup.
+Visibility applies to the desktop app, including search and tasks. Hidden entries still reserve time, send reminders and appear in exports and the Plasma widget. JSON backups keep each entry’s calendar name. Calendar default colors, visibility and empty calendars are local settings included in the SQLite backup.
 
 ## Features
 
@@ -35,9 +41,7 @@ Saved events and individual repeat occurrences can be linked through **More ▾ 
 
 The release contains native source archives and a separate Flatpak bundle. The Flatpak keeps its own data by default; import a JSON backup to bring in existing events/tasks.
 
-**0.3.7-beta.1** fixes exact-date search, concurrent task scheduling and supported date-boundary failures. See [the bug audit](docs/BUG_AUDIT_0.3.7.md) and [release record](docs/RELEASE_0.3.7.md).
-
-**0.3.6-beta.1** includes the complete 0.3.0 milestone and all six development patches. Earlier 0.3.0–0.3.5 snapshots were not published separately. See [the release record](docs/RELEASE_0.3.6.md).
+See the [changelog](CHANGELOG.md) for earlier releases.
 
 ## Roadmap
 
@@ -51,7 +55,7 @@ A separate Flatpak bundle is included in the release; build sources are also pro
 
 Requirements: Fedora/KDE Plasma 6, **Python 3.10–3.14**, venv/pip support, network access to PyPI and the system Qt platform libraries. `notify-send` is needed for notifications. Other systems are not validated.
 
-Download a source archive from the [0.3.10 release](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.10), extract it and open a terminal in its folder:
+Download a source archive from the [0.3.11 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11), extract it and open a terminal in its folder:
 
 ```bash
 python3 installieren.py
@@ -65,7 +69,7 @@ python3 installieren.py --with-widget
 
 No sudo is needed. The installer creates a per-user virtual environment with pinned Qt dependencies and an application-menu entry **Lyven Calendar Beta**. It backs up existing program files and never opens or modifies the event database. The download contains source code, not bundled third-party runtime binaries.
 
-After an update, quit the old app using **Ctrl+Q** and reopen it. Add **Liquid Glass Calendar (Beta)** through Plasma's widget picker if installed. An active widget must support sharing protocol 3 for selected-weekday repeats. If an old widget is active, use **Connect** when prompted; this briefly reloads the desktop and panels.
+After an update, quit the old app using **Ctrl+Q** and reopen it. Add **Lyven Calendar (Beta)** through Plasma's widget picker if installed. An active widget must support sharing protocol 3 for selected-weekday repeats. If an old widget is active, use **Connect** when prompted; this briefly reloads the desktop and panels.
 
 **Beta scope:** Fedora/KDE Plasma is the target. See [known limitations](KNOWN_ISSUES.md) and [testing details](TESTING.md) for supported behavior and validation scope.
 
@@ -79,11 +83,11 @@ Projects are created by assigning a name to a task. Project menus show completed
 
 For repeating tasks, inline checklist clicks affect only that occurrence; future repetitions keep their original checklist. **Series** edits the checklist template for the whole series.
 
-**Tools ▾ → Quick add** (Ctrl+Shift+N) turns `tomorrow 15:00 Dentist for 45m` or `Morgen 15 Uhr Zahnarzt für 45 Minuten` into a preview. **Review event** opens the editor; only **Save** inserts the event. Recognized input includes English/German full weekday names, today/tomorrow/day after tomorrow, ISO dates, `15.03.2027`, `15.03.`, 24-hour `HH:MM`, `15 Uhr`, `3 pm`, `3:45 pm`, `all day`/`ganztägig`, and `for 45m`/`for 2h` durations. Weekdays include today when matching. Relative dates use the actual current day, regardless of the selected month. Missing dates use the selected day, missing times use 09:00, and missing duration is 60 minutes. Ambiguous multiple dates/times and invalid dates are rejected. This is a limited parser; always review the draft.
+**••• → Quick add** (Ctrl+Shift+N) turns `tomorrow 15:00 Dentist for 45m` or `Morgen 15 Uhr Zahnarzt für 45 Minuten` into a preview. **Review event** opens the editor; only **Save** inserts the event. Recognized input includes English/German full weekday names, today/tomorrow/day after tomorrow, ISO dates, `15.03.2027`, `15.03.`, 24-hour `HH:MM`, `15 Uhr`, `3 pm`, `3:45 pm`, `all day`/`ganztägig`, and `for 45m`/`for 2h` durations. Weekdays include today when matching. Relative dates use the actual current day, regardless of the selected month. Missing dates use the selected day, missing times use 09:00, and missing duration is 60 minutes. Ambiguous multiple dates/times and invalid dates are rejected. This is a limited parser; always review the draft.
 
-Use **Pick…** beside Date or Time for the month/year grid or hour/minute controls. Repeat end dates also have a picker. Manual ISO date/time input remains available. The companion widget gets these pickers too.
+Use the date picker to browse months and years or the clock buttons to adjust start and end times. Repeat end dates also have a picker. Manual ISO date/time input remains available. The companion widget gets these pickers too.
 
-**More ▾ → Save template…** in the event editor stores title, time, duration, category, reminder, location and notes. **Tools ▾ → Event templates → Use** creates a fresh draft on the selected day. Dates, repeats, completion states, task details and series identities are never copied. Templates currently support events only. The library supports up to 50 templates with names of 1–80 characters; manage a template to rename or delete it. Existing events are unaffected by template deletion. Template changes are separate from event Undo.
+**More ▾ → Save template…** in the event editor stores title, time, duration, breaks, category, reminder, location and notes. **••• → Event templates → Use** creates a fresh draft on the selected day. Dates, repeats, completion states, task details and series identities are never copied. Templates currently support events only. The library supports up to 50 templates with names of 1–80 characters; manage a template to rename or delete it. Existing events are unaffected by template deletion. Template changes are separate from event Undo.
 
 ![Quick event preview with synthetic data](docs/screenshots/quick-add.png)
 

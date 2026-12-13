@@ -31,6 +31,13 @@ class QuickEntryTests(unittest.TestCase):
     def test_ampm_and_duration(self):
         for clock,hour in [('3 pm','15:00'),('12 am','00:00'),('12 pm','12:00'),('3:45 pm','15:45')]:
             e=quick_entry('tomorrow '+clock+' Call for 2h',TODAY);self.assertEqual(e['time'],hour);self.assertEqual(e['minutes'],120)
+    def test_time_ranges(self):
+        for text in ['Mathe 09:30-11:00','from 9:30 to 11:00 Mathe','Mathe von 09:30 bis 11:00','Mathe 09:30–11:00']:
+            e=quick_entry(text,TODAY)
+            self.assertEqual((e['title'],e['time'],e['minutes']),('Mathe','09:30',90))
+        self.assertEqual(quick_entry('Late 23:40–00:10',TODAY)['minutes'],30)
+        for text in ['A 09:30–09:34','A 12:00–25:00','A 11:00-12:00 for 2h','A 11:00-12:00 all day','A 11:00-12:00 15:00']:
+            with self.assertRaises(ValueError):quick_entry(text,TODAY)
     def test_all_day(self):
         self.assertTrue(quick_entry('tomorrow all day Conference',TODAY)['allDay'])
         self.assertTrue(quick_entry('morgen ganztägig Messe',TODAY)['allDay'])
@@ -46,6 +53,27 @@ class TemplateTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.store=Store(pathlib.Path(self.temp.name)/'calendar.sqlite');self.b=Bridge(self.store,True)
     def tearDown(self):
         self.b.reload_timer.stop();self.b.reminder_timer.stop();self.temp.cleanup()
+    def test_breaks_round_trip_and_follow_series_moves(self):
+        pauses=[dict(offset=90,minutes=15),dict(offset=150,minutes=10)]
+        original=event(time='07:45',minutes=195,repeat='weekly',breaks=pauses)
+        self.b.commit([original])
+        template=template_from_event('Lesson',original)
+        validate_templates([template])
+        self.assertEqual(event_from_template(template,TODAY)['breaks'],pauses)
+        self.assertEqual(self.store.read()[0]['breaks'],pauses)
+        from logic import occurrence_draft, fingerprint
+        self.assertEqual(occurrence_draft(original,original['date'])['breaks'],pauses)
+        self.b.move(original['id'],original['date'],original['date'],540,fingerprint(original))
+        moved=next(e for e in self.store.read() if e.get('seriesId')==original['id'])
+        self.assertEqual((moved['time'],moved['breaks']),('09:00',pauses))
+    def test_invalid_breaks(self):
+        for pauses in [None,{},[{}],[dict(offset=0,minutes=5)],[dict(offset=20,minutes=0)],
+                       [dict(offset=True,minutes=5)],[dict(offset=50,minutes=10)],
+                       [dict(offset=10,minutes=10),dict(offset=19,minutes=5)]]:
+            with self.subTest(pauses=pauses),self.assertRaises(ValueError):
+                template_from_event('Lesson',event(minutes=60,breaks=pauses))
+        with self.assertRaises(ValueError):
+            template_from_event('Lesson',event(allDay=True,breaks=[dict(offset=5,minutes=10)]))
     def test_template_strips_identity_date_and_series(self):
         original=event(repeat='weekly',until='2027-12-31',exceptions={'2026-11-04':{'cancelled':True}},seriesId='parent',originalDate='2026-10-28')
         t=template_from_event(' Meeting ',original);draft=event_from_template(t,dt.date(2032,1,5))
