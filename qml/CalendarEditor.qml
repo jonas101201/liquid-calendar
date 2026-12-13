@@ -196,7 +196,7 @@ Item {
     component GlassArea: TextArea {
         color:root.ink; placeholderTextColor:root.muted; textFormat:TextEdit.PlainText
         selectionColor:root.accent; selectedTextColor:"#111a2b"
-        padding:10; font.pixelSize:12
+        padding:10; font.pixelSize:Theme.type.caption
         background:Rectangle { radius:10; color:root.field; border.color:parent.activeFocus?root.accent:root.line }
     }
     component GlassCombo: ComboBox {
@@ -595,7 +595,7 @@ Item {
                     RowLayout {
                         visible: !!root.persistence && calendarBox.count > 1
                         Layout.fillWidth: true
-                        Label { text: "Calendar"; color: root.muted }
+                        Label { Layout.preferredWidth:66; text: "Calendar"; color: root.muted; font.pixelSize:Theme.type.body }
                         Rectangle {
                             width: 10; height: 10; radius: 5
                             color: root.calendarMap[calendarBox.currentText]?.color || root.muted
@@ -611,7 +611,7 @@ Item {
                     RowLayout {
                         visible:!task.checked||scheduled.checked
                         Layout.fillWidth:true
-                        Label {text:"Date"; color:root.muted}
+                        Label {Layout.preferredWidth:81; text:"Date"; color:root.muted; font.pixelSize:Theme.type.body}
                         GlassField {
                             id:dateField; Accessible.name:"Date in year-month-day format"
                             Layout.fillWidth:true; Layout.minimumWidth:0
@@ -719,7 +719,7 @@ Item {
                         Label { text:"Duration (minutes)"; color:root.muted }
                         GlassSpin { id:durationField; Accessible.name:"Duration in minutes"; from:5; to:1440; stepSize:5; editable:true; enabled:(task.checked&&!scheduled.checked)||!allDay.checked }
                     }
-                    GlassButton {Layout.fillWidth:true;text:editor.detailsExpanded?"Fewer options ▴":"More options ▾";onClicked:editor.detailsExpanded=!editor.detailsExpanded;Accessible.name:"Show category, repeat, reminder, location and notes"}
+                    GlassButton {Layout.fillWidth:true;text:editor.detailsExpanded?"Hide details ▴":"Details ▾";onClicked:editor.detailsExpanded=!editor.detailsExpanded;Accessible.name:"Show category, repeat, reminder, location and notes"}
                     ColumnLayout {
                         visible:editor.detailsExpanded;Layout.fillWidth:true;spacing:8
                     Label { text:"Category"; color:root.muted }
@@ -753,7 +753,7 @@ Item {
             Label { visible:(!task.checked||scheduled.checked)&&repeatBox.currentIndex>0; text:"Editing and deleting applies to the entire series."; font.pixelSize:10; color:root.muted; Layout.fillWidth:true; wrapMode:Text.Wrap }
             RowLayout {
                 GlassButton { visible:editor.eventId!==""; text:"Delete …"; tint:root.danger; onClicked:deleteConfirm.open() }
-                GlassButton {id:editorToolsButton;visible:editor.eventId!==""|| (!!root.persistence&&!task.checked);text:"More ▾";Accessible.name:"Entry actions";onClicked:editorActions.open()
+                GlassButton {id:editorToolsButton;visible:editor.eventId!==""|| (!!root.persistence&&!task.checked);text:"Actions ▾";Accessible.name:"Entry actions";onClicked:editorActions.open()
                     ActionMenu {accent:root.accentInk;id:editorActions;parent:editorToolsButton;light:root.light;y:editorToolsButton.height+4
                         ActionMenuItem {accent:root.accentInk;id:duplicateButton;light:root.light;visible:editor.eventId!=="";text:"Duplicate";onTriggered:{editor.eventId="";editor.draftOriginal=null;titleField.text=Array.from(titleField.text+" – Copy").slice(0,200).join("");}}
                         ActionMenuItem {accent:root.accentInk;id:mergeButton;objectName:"mergeEventsAction";light:root.light;text:"Link with another event…";visible:!(editor.draftOriginal&&editor.draftOriginal.groupId)&&!!root.persistence&&!!editor.draftOriginal&&!editor.draftOriginal.task&&editor.draftOriginal.repeat==="none"&&!editor.draftOriginal.seriesId&&!root.events.some(function(child){return child.seriesId===editor.eventId;});onTriggered:root.openMerge()}
@@ -764,7 +764,17 @@ Item {
                 Item { Layout.fillWidth:true }
                 GlassButton {
                     id:saveButton
-                    text:"Save"; highlighted:true; tint:root.accentInk;enabled:!editor.submitted
+                    text:"Save"; highlighted:true; tint:Theme.onColor(root.accentInk);enabled:!editor.submitted
+                    Layout.preferredWidth:84
+                    background: Rectangle {
+                        radius:9; color:root.accentInk
+                        opacity:saveButton.enabled ? (saveButton.hovered ? .88 : 1) : .45
+                        Behavior on opacity {enabled:root.motionEnabled; NumberAnimation {duration:120}}
+                        Rectangle {
+                            anchors.fill:parent; anchors.margins:-3; radius:12; color:"transparent"
+                            border.width:saveButton.visualFocus?2:0; border.color:root.accentInk
+                        }
+                    }
                     onClicked: {
                         if(editor.submitted)return;
                         var e=root.currentDraft();if(!e)return;

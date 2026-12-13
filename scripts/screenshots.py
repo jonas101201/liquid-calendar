@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='liquid-public-screenshots-') as folder:
  qml=Path(folder)/'qml';shutil.copytree(ROOT/'qml',qml)
  for name,needle in [('App.qml','id:win'),('CalendarEditor.qml','id: root')]:
   file=qml/name;file.write_text(file.read_text().replace(needle,needle+'\n function review(code){return eval(code);}',1))
- bridge=Bridge(store,True);bridge.configureCalendar("Work",bridge.calendarPalette[1],True);bridge.saveTemplate('Design workshop',json.dumps(store.read()[0]));bridge.note('');engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('planner',bridge);engine.load(QUrl.fromLocalFile(str(qml/'App.qml')))
+ bridge=Bridge(store,True);bridge.configureCalendar("Work",bridge.calendarPalette[1],True);bridge.saveTemplate('Design workshop',json.dumps(next(e for e in store.read() if e['id']=='demo-design')));bridge.note('');engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('planner',bridge);engine.load(QUrl.fromLocalFile(str(qml/'App.qml')))
  if not engine.rootObjects():raise SystemExit('QML failed to load')
  window=engine.rootObjects()[0];window.setWidth(1280);window.setHeight(860)
  for view in ['today','week','agenda','tasks']:

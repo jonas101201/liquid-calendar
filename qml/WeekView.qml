@@ -97,8 +97,9 @@ Item {
             Layout.fillWidth:true;Layout.fillHeight:true;clip:true
             readonly property real hourHeight:72
             readonly property real gutter:week.width<900?54:72
-            readonly property real columnWidth:(contentWidth-gutter)/7
-            contentWidth:Math.max(width,gutter+7*week.records.reduce(function(n,v){return v.lanes > 1 ? Math.max(n,v.lanes*100) : n;},0));contentHeight:24*hourHeight
+            readonly property int dayCount:Math.max(1, week.days.length)
+            readonly property real columnWidth:(contentWidth-gutter)/dayCount
+            contentWidth:Math.max(width,gutter+dayCount*week.records.reduce(function(n,v){return v.lanes > 1 ? Math.max(n,v.lanes*100) : n;},0));contentHeight:24*hourHeight
             readonly property string selectedDate:week.selectedDate
             function revealSelectedDay() {
                 var index=week.days.findIndex(function(day){return day.date===selectedDate;});
@@ -117,7 +118,7 @@ Item {
                 width:timeline.gutter;height:timeline.height-(weekHorizontalScroll.visible?weekHorizontalScroll.height:0)
                 z:25;clip:true
                 Rectangle {anchors.fill:parent;color:week.panelColor}
-                Repeater {model:24;delegate:Label {required property int index;x:8;y:index*timeline.hourHeight-timeline.contentY-height/2;font.features:({"tnum":1});text:(index<10?"0":"")+index+":00";color:week.muted;font.pixelSize:13}}
+                Repeater {model:24;delegate:Label {required property int index;x:8;y:index*timeline.hourHeight-timeline.contentY-height/2;font.features:({"tnum":1});text:(index<10?"0":"")+index+":00";color:week.muted;font.pixelSize:Theme.type.body}}
                 MouseArea {anchors.fill:parent;onWheel:function(wheel){wheel.accepted=false;}}
             }
             Item {
@@ -205,6 +206,7 @@ Item {
                         border.width:group.id||dragMouse.containsMouse||dragMouse.drag.active?1:0
                         border.color:record.conflict?Qt.rgba(week.danger.r,week.danger.g,week.danger.b,.6):dragMouse.containsMouse||dragMouse.drag.active?Qt.rgba(week.tint.r,week.tint.g,week.tint.b,.6):Qt.rgba(eventTint.r,eventTint.g,eventTint.b,record.hasNested?.24:.18)
                         clip:true
+                        Behavior on color {enabled:week.motionEnabled; ColorAnimation {duration:120; easing.type:Easing.OutCubic}}
                         color: selected ? week.accent : record.nested ? Qt.tint(week.panelColor,surfaceColor) : surfaceColor
                         Rectangle {x:4;y:8;width:3;height:Math.max(0,parent.height-16);radius:1;color:eventBlock.eventTint;opacity:eventBlock.record.hasNested?.55:.9}
                         z:dragMouse.drag.active?20:(record.nested?4:3)
@@ -228,8 +230,8 @@ Item {
                             width:Math.max(0,eventBlock.width-x-inset)
                             height:Math.max(0,eventBlock.textArea.height-inset)
                             BalancedTitle {fullTextHint:false;width:parent.width;maximumLineCount:eventBlock.textArea.height>=70&&!eventBlock.record.hasNested?2:1;sourceText:eventBlock.record.title;textFormat:Text.PlainText;color:eventBlock.foreground;font.pixelSize:eventBlock.width<120?Theme.type.body:Theme.type.title;font.weight:Font.DemiBold;elide:Text.ElideRight}
-                            Label {width:parent.width;visible:eventBlock.textArea.height>38;text:(eventBlock.record.carry?"Continued · ":"")+eventBlock.record.time+"–"+(Math.floor(eventBlock.record.end/60)<10?"0":"")+Math.floor(eventBlock.record.end/60)+":"+(eventBlock.record.end%60<10?"0":"")+(eventBlock.record.end%60);color:eventBlock.detail;font.pixelSize:13;font.features:({"tnum":1});elide:Text.ElideRight}
-                            Label {visible:eventBlock.textArea.height>85&&!!eventBlock.group.id&&!eventBlock.record.hasNested&&!eventBlock.record.nested;width:parent.width;text:eventBlock.group.label;color:eventBlock.detail;font.pixelSize:12;elide:Text.ElideRight}
+                            Label {width:parent.width;visible:eventBlock.textArea.height>38;text:(eventBlock.record.carry?"Continued · ":"")+eventBlock.record.time+"–"+(Math.floor(eventBlock.record.end/60)<10?"0":"")+Math.floor(eventBlock.record.end/60)+":"+(eventBlock.record.end%60<10?"0":"")+(eventBlock.record.end%60);color:eventBlock.detail;font.pixelSize:Theme.type.body;font.features:({"tnum":1});elide:Text.ElideRight}
+                            Label {visible:eventBlock.textArea.height>85&&!!eventBlock.group.id&&!eventBlock.record.hasNested&&!eventBlock.record.nested;width:parent.width;text:eventBlock.group.label;color:eventBlock.detail;font.pixelSize:Theme.type.caption;elide:Text.ElideRight}
                             Label {visible:eventBlock.textArea.height>95&&eventBlock.record.conflict&&!eventBlock.record.hasNested;width:parent.width;text:"Overlap";color:week.danger;font.pixelSize:Theme.type.caption;elide:Text.ElideRight}
                         }
                         Repeater {

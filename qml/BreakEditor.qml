@@ -97,7 +97,13 @@ ColumnLayout {
                 objectName: "removeBreak" + row.index
                 text: "×"; font.pixelSize: 20
                 Accessible.name: "Remove break " + (row.index + 1)
-                palette.buttonText: breaks.colors.ink
+                implicitWidth:34; implicitHeight:34
+                palette.buttonText: hovered ? breaks.colors.ink : breaks.colors.muted
+                background: Rectangle {
+                    radius:8
+                    color:parent.hovered ? breaks.colors.field : "transparent"
+                    border.color:parent.visualFocus ? breaks.colors.ink : "transparent"
+                }
                 onClicked: rows.remove(row.index)
             }
         }

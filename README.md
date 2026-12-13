@@ -2,13 +2,19 @@
 
 A local desktop calendar and task planner for **Fedora Linux / KDE Plasma 6**. English interface, no account required.
 
-**Current beta: 0.3.11** · Released **2026-12-13** · **GPL-3.0-or-later**
+**Current beta: 0.3.11.1** · Released **2026-12-13** · **GPL-3.0-or-later**
 
-[Download 0.3.11](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
+[Download 0.3.11.1](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
 ![Today view with synthetic example data](docs/screenshots/today.png)
 
-## New in 0.3.11
+## New in 0.3.11.1
+
+- In **My calendars**, choose **+ Group** beside an existing calendar. Type a group name or choose one from the list. Click the group heading in the sidebar to collapse it. This keeps events visible. Choose **Ungroup** to move a calendar back to the main list.
+- In Week, open **••• → Hide weekends** to show Monday through Friday. Use **Show weekends** to restore the full week. This affects Week only. The app remembers both sidebar and week preferences locally.
+- Day cards give the title the available width. In Tasks, expand **Filters** for category, project, priority or schedule. The count shows how many are active.
+
+## Timed entries
 
 Enter **From** and **To** times, add breaks and choose custom colors for calendars or individual entries. Use Quick add for ranges such as `tomorrow 07:45-11:00 Workshop`. The [Lyven UI guide](docs/LYVEN_UI.md) explains how to reuse the controls in other Qt Quick apps.
 
@@ -37,7 +43,7 @@ Visibility applies to the desktop app, including search and tasks. Hidden entrie
 
 ![Task organization with synthetic example data](docs/screenshots/tasks.png)
 
-Saved events and individual repeat occurrences can be linked through **More ▾ → Link with another event…**, with a two-card preview and Undo. For School 07:00–14:00 and Exam 09:00–10:00, the exam appears as an independent card inside School. Both remain editable, movable and removable; **Unlink group** keeps both. Unrelated overlapping bookings still receive separate lanes and conflict indicators. See [event linking](docs/EVENT_LINKS.md).
+Saved events and individual repeat occurrences can be linked through **Actions ▾ → Link with another event…**, with a two-card preview and Undo. For School 07:00–14:00 and Exam 09:00–10:00, the exam appears as an independent card inside School. Both remain editable, movable and removable; **Unlink group** keeps both. Unrelated overlapping bookings still receive separate lanes and conflict indicators. See [event linking](docs/EVENT_LINKS.md).
 
 The release contains native source archives and a separate Flatpak bundle. The Flatpak keeps its own data by default; import a JSON backup to bring in existing events/tasks.
 
@@ -55,7 +61,7 @@ A separate Flatpak bundle is included in the release; build sources are also pro
 
 Requirements: Fedora/KDE Plasma 6, **Python 3.10–3.14**, venv/pip support, network access to PyPI and the system Qt platform libraries. `notify-send` is needed for notifications. Other systems are not validated.
 
-Download a source archive from the [0.3.11 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11), extract it and open a terminal in its folder:
+Download a source archive from the [0.3.11.1 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1), extract it and open a terminal in its folder:
 
 ```bash
 python3 installieren.py
@@ -75,7 +81,7 @@ After an update, quit the old app using **Ctrl+Q** and reopen it. Add **Lyven Ca
 
 ## Use
 
-Create **+ Event** or **+ Task**. Tasks are undated by default. **Schedule in calendar** or **Find time** assigns a date explicitly; suggestions cover 09:00–18:00. More options reveals categories, repeats, reminders, locations and notes. Dragging a repeating event moves only that occurrence; use **Series** to edit the whole series.
+Create **+ Event** or **+ Task**. Tasks are undated by default. **Schedule in calendar** or **Find time** assigns a date explicitly; suggestions cover 09:00–18:00. Details reveals categories, repeats, reminders, locations and notes. Dragging a repeating event moves only that occurrence; use **Series** to edit the whole series.
 
 In **+ Task**, choose No priority, Low, Medium or High, enter an optional project and add checklist steps. Tasks remain undated unless explicitly scheduled. The Tasks view combines project, priority, category, status, schedule and text filters; **Reset** clears them. Use **Sort** for priority or project ordering. The checklist counter expands inline steps. Completing all steps does not automatically complete the task.
 
@@ -87,7 +93,7 @@ For repeating tasks, inline checklist clicks affect only that occurrence; future
 
 Use the date picker to browse months and years or the clock buttons to adjust start and end times. Repeat end dates also have a picker. Manual ISO date/time input remains available. The companion widget gets these pickers too.
 
-**More ▾ → Save template…** in the event editor stores title, time, duration, breaks, category, reminder, location and notes. **••• → Event templates → Use** creates a fresh draft on the selected day. Dates, repeats, completion states, task details and series identities are never copied. Templates currently support events only. The library supports up to 50 templates with names of 1–80 characters; manage a template to rename or delete it. Existing events are unaffected by template deletion. Template changes are separate from event Undo.
+**Actions ▾ → Save template…** in the event editor stores title, time, duration, breaks, category, reminder, location and notes. **••• → Event templates → Use** creates a fresh draft on the selected day. Dates, repeats, completion states, task details and series identities are never copied. Templates currently support events only. The library supports up to 50 templates with names of 1–80 characters; manage a template to rename or delete it. Existing events are unaffected by template deletion. Template changes are separate from event Undo.
 
 ![Quick event preview with synthetic data](docs/screenshots/quick-add.png)
 

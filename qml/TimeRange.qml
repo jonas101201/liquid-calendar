@@ -70,7 +70,7 @@ ColumnLayout {
         spacing: 8
         ColumnLayout {
             Layout.fillWidth: true
-            Label {text: "From"; color: range.muted}
+            Label {text: "From"; color: range.muted; font.pixelSize:Theme.type.caption}
             RowLayout {
                 spacing: 2
                 ClockField {id: fromField; Accessible.name: "Start time"; onTextEdited: range.moveStart(text)}
@@ -79,7 +79,7 @@ ColumnLayout {
         }
         ColumnLayout {
             Layout.fillWidth: true
-            Label {text: range.minutes > 0 && range.last <= range.first ? "To · next day" : "To"; color: range.muted}
+            Label {text: range.minutes > 0 && range.last <= range.first ? "To · next day" : "To"; color: range.muted; font.pixelSize:Theme.type.caption}
             RowLayout {
                 spacing: 2
                 ClockField {id: toField; Accessible.name: "End time"; onTextEdited: range.setEnd(text)}

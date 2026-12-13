@@ -2,7 +2,7 @@
 
 ## Current beta
 
-**Lyven Calendar 0.3.11** uses the existing application identifiers. A push to main with `[release]` in the commit message starts publication after the Tests workflow succeeds. The release workflow packages the tested commit, verifies checksums and publishes a prerelease. Do not pre-create the tag for this workflow.
+**Lyven Calendar 0.3.11.1** uses the existing application identifiers. A push to main with `[release]` in the commit message starts publication after the Tests workflow succeeds. The release workflow packages the tested commit, verifies checksums and publishes a prerelease. Do not pre-create the tag for this workflow.
 
 ## Previous releases
 

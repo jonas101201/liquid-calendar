@@ -8,6 +8,10 @@ Rectangle {
     readonly property var colors: Theme.palette(light, tint)
     property bool motionEnabled: true
     property real highlight: 0
+    Behavior on highlight {
+        enabled:surface.motionEnabled
+        NumberAnimation {duration:120; easing.type:Easing.OutCubic}
+    }
     property real glassOpacity: 1
     radius: 10
     readonly property color panelColor: colors.panel

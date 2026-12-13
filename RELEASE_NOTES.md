@@ -1,22 +1,22 @@
-# Lyven Calendar 0.3.11 · Beta
+# Lyven Calendar 0.3.11.1 · Beta
 
-## Plan a block with breaks
+## A clearer day and week
 
-Enter a start and end time in the compact editor. For a workshop from 07:45 to 11:00, choose **+ Break** and enter 09:15 to 09:30. Week view leaves those 15 minutes blank. Add more breaks as needed. Moving the event moves its breaks too. Edit the series to change every occurrence.
+Day cards now use the available width for titles and take up less space. Week has larger time labels and stronger contrast in light and dark themes. Choose **••• → Hide weekends** for a Monday–Friday view. Weekend entries remain in your calendar.
 
-The whole block remains reserved when finding free time. JSON backups and event templates retain breaks. ICS exports contain the overall time range only.
+## Organize calendars and tasks
 
-## Other changes
+- Open **My calendars** and choose **+ Group** next to a calendar. Collapse the group to shorten the sidebar while keeping its events visible.
+- In Tasks, expand **Filters** to refine the list by category, project, priority or schedule. A count shows how many filters are active.
+- In the editor, **Details** reveals optional fields and **Actions** contains commands. The aligned date and calendar fields, quieter break controls and highlighted Save button make editing easier.
 
-- Quick add accepts ranges such as `tomorrow 15:00-16:30 Design review`. An earlier end time means the following day.
-- Pick a calendar color or override it for one entry with a custom `#RRGGBB` value. Reset the override to follow the calendar again.
-- The sidebar and editor group common actions together. The native app and Plasma widget share the time and color controls.
+Group assignments, collapsed groups and the weekend preference stay on this device. Hover transitions follow the motion setting.
 
 ## Install or update
 
 Back up your calendar first. Quit the old app with **Ctrl+Q** and use the same installation type to keep your data location. Existing app IDs and storage paths are unchanged.
 
 - **Native Fedora / KDE Plasma 6** — Extract a source archive and run `python3 installieren.py`. Use `python3 installieren.py --with-widget` to update the optional Plasma widget too.
-- **Flatpak x86_64** — From the download directory run `flatpak install --user ./lyven-calendar-0.3.11-x86_64.flatpak`. The sandbox has a separate database. See the [Flatpak guide](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11/flatpak/README.md).
+- **Flatpak x86_64** — From the download directory run `flatpak install --user ./lyven-calendar-0.3.11.1-x86_64.flatpak`. The sandbox has a separate database. See the [Flatpak guide](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/flatpak/README.md).
 
-This local-first beta has no cloud sync. JSON import skips existing IDs. Older versions may not understand templates with breaks. See [known issues](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11/KNOWN_ISSUES.md) before downgrading.
+This local-first beta has no cloud sync. JSON import skips existing IDs. Older versions may not understand templates with breaks. See [known issues](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/KNOWN_ISSUES.md) before downgrading.
