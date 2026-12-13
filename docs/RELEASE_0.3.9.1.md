@@ -2,7 +2,7 @@
 
 Release date: **29 October 2026**. Beta prerelease, version **0.3.9.1**.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.1) · [Release notes](../RELEASE_NOTES.md) · [Follow-up audit](BUG_AUDIT_0.3.9_FOLLOWUP.md).
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.1) · [Release notes](../RELEASE_NOTES.md) · [Follow-up audit](BUG_AUDIT_0.3.9_FOLLOWUP.md).
 
 The patch adds held-pointer dragging to the Calendar Month/Week selector, opens the selected occurrence from month cards and displays overnight continuations with source-date editing/completion. Separate Series editing, future repeats, Undo, click/Space activation and reduced motion are preserved. No calendar-record migration; sharing protocol remains 3.
 

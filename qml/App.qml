@@ -16,7 +16,7 @@ ApplicationWindow {
     color:uiColors.backgroundStart
     property bool trayAvailable:false
     readonly property bool calendarVisible:planner.view==="month"||planner.view==="week"
-    property string calendarPresentation:"week"
+    property string calendarPresentation:"today"
     readonly property string presentationKey:planner.view
     function animateView() {
         // Retarget rapid navigation from the current frame instead of flashing back.
@@ -174,25 +174,31 @@ ApplicationWindow {
         radius:10
         border.width:group.id?1:0
         border.color:Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.3)
-        color:entryHover.hovered?Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.07):"transparent"
+        readonly property color eventTint: record.calendarColor || win.muted
+        color: Theme.wash(eventTint, win.light, entryHover.hovered)
         HoverHandler {id:entryHover}
         Rectangle {x:12;y:parent.height-1;width:parent.width-24;height:1;color:win.line;opacity:.7}
         RowLayout {
             anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12;height:entry.rowHeight;spacing:10
-            Rectangle {width:3;Layout.preferredHeight:26;Layout.alignment:Qt.AlignVCenter;radius:1;color:entry.record.calendarColor||(win.neutral?win.muted:entry.record.conflict?win.danger:entry.record.color)}
+            Rectangle {width:3;Layout.preferredHeight:26;Layout.alignment:Qt.AlignVCenter;radius:1;color:entry.eventTint}
             Action {visible:entry.record.task;text:entry.record.done?"✓":"○";Accessible.name:entry.record.repeated&&entry.record.done?"Reopen completed series":"Toggle task completion";onClicked:planner.toggleTask(entry.record.id,entry.record.occurrenceDate,entry.record.fingerprint)}
             ColumnLayout {
                 id:entryDetails
+                TapHandler {onTapped:planner.edit(entry.record.id,entry.record.occurrenceDate,true)}
                 Layout.fillWidth:true;Layout.minimumWidth:0;spacing:5
-                BalancedTitle {objectName:"entryTitle";Layout.fillWidth:true;sourceText:entry.record.title;textFormat:Text.PlainText;color:win.ink;font.pixelSize:14;font.weight:Font.DemiBold;font.strikeout:entry.record.done;elide:Text.ElideRight}
-                Label {Layout.fillWidth:true;text:entry.record.unscheduled?"Undated · "+entry.record.minutes+" min":(entry.showDate?entry.record.date+" · ":"")+(entry.record.allDay?"All day":(entry.record.carry?"Continued · ":"")+entry.record.time+" · "+entry.record.minutes+" min")+(entry.record.conflict?" · Overlap":"")+((entry.record.event.attachments||[]).length?" · Files: "+entry.record.event.attachments.length:"");color:entry.record.conflict?win.danger:win.muted;font.pixelSize:13;elide:Text.ElideRight}
-                Label {visible:!!entry.group.id;objectName:"linkedEventBadge";Layout.fillWidth:true;text:"↔ "+entry.group.label+" · "+entry.group.peers.map(function(e){return e.title;}).join(", ");textFormat:Text.PlainText;color:win.accent;font.pixelSize:10;elide:Text.ElideRight;ToolTip.visible:linkedHover.hovered;ToolTip.text:entry.group.peers.map(function(e){return e.date+" · "+(e.allDay?"All day":e.time)+" · "+e.title;}).join("\n");HoverHandler {id:linkedHover}}
+                BalancedTitle {objectName:"entryTitle";Layout.fillWidth:true;sourceText:entry.record.title;textFormat:Text.PlainText;color:win.ink;font.pixelSize:Theme.type.title;font.weight:Font.DemiBold;font.strikeout:entry.record.done;elide:Text.ElideRight}
+                Label {Layout.fillWidth:true;text:entry.record.unscheduled?"Undated · "+entry.record.minutes+" min":(entry.showDate?entry.record.date+" · ":"")+(entry.record.allDay?"All day":(entry.record.carry?"Continued · ":"")+Cal.timeRange(entry.record.time,entry.record.carry?entry.record.segmentMinutes:entry.record.minutes))+(entry.record.conflict?" · Overlap":"")+((entry.record.event.attachments||[]).length?" · Files: "+entry.record.event.attachments.length:"");color:entry.record.conflict?win.danger:win.muted;font.pixelSize:13;elide:Text.ElideRight}
+                Label {
+                    Layout.fillWidth:true; visible:!!text; elide:Text.ElideRight
+                    text:Cal.breakLabel(entry.record.event); color:win.muted; font.pixelSize:Theme.type.caption
+                }
+                Label {visible:!!entry.group.id;objectName:"linkedEventBadge";Layout.fillWidth:true;text:"↔ "+entry.group.label+" · "+entry.group.peers.map(function(e){return e.title;}).join(", ");textFormat:Text.PlainText;color:win.accent;font.pixelSize:Theme.type.caption;elide:Text.ElideRight;ToolTip.visible:linkedHover.hovered;ToolTip.text:entry.group.peers.map(function(e){return e.date+" · "+(e.allDay?"All day":e.time)+" · "+e.title;}).join("\n");HoverHandler {id:linkedHover}}
                 Label {visible:entry.record.task&&(entry.record.priority>0||entry.record.project.length>0);Layout.fillWidth:true;text:(["","Low priority","Medium priority","High priority"])[entry.record.priority]+(entry.record.priority&&entry.record.project?" · ":"")+entry.record.project;textFormat:Text.PlainText;color:entry.record.priority===3?win.danger:win.accent;font.pixelSize:13;elide:Text.ElideRight}
             }
             Action {visible:entry.record.task&&entry.record.checklist.length>0;text:entry.record.checklistDone+"/"+entry.record.checklist.length+(entry.checklistExpanded?" ▴":" ▾");Accessible.name:"Show checklist progress";onClicked:entry.setChecklistExpanded(!entry.checklistExpanded)}
             Action {visible:entry.record.task&&!entry.record.done;text:entry.compact?"Plan":"Find time";onClicked:win.planTask(entry.record)}
             Action {visible:entry.record.repeated;text:"Series";onClicked:planner.edit(entry.record.id,entry.record.occurrenceDate,false);Accessible.name:"Edit entire series"}
-            Action {text:"↗";Accessible.name:entry.record.task?"Edit task":"Edit event";ToolTip.visible:hovered;ToolTip.text:Accessible.name;onClicked:planner.edit(entry.record.id,entry.record.occurrenceDate,true)}
+            IconAction {glyph:Theme.paths.edit;Accessible.name:entry.record.task?"Edit task":"Edit event";ToolTip.visible:hovered;ToolTip.text:Accessible.name;onClicked:planner.edit(entry.record.id,entry.record.occurrenceDate,true)}
         }
         ColumnLayout {
             visible:entry.checklistExpanded
@@ -215,7 +221,7 @@ ApplicationWindow {
     function openQuick(){quickInput.text="";quickPopup.preview=({error:"",summary:""});quickPopup.open();quickInput.forceActiveFocus();}
     function newEvent(){editorSurface.openEvent(null,dateValue(planner.selected));}
     function goToDate(value){if(planner.view==="month")editorSurface.jump(dateValue(value));else planner.selectDate(value);}
-    function goToToday(){planner.today();miniMonth.page=Cal.month(Cal.parse(planner.selected),0);if(planner.view==="month")editorSurface.jump(dateValue(planner.selected));}
+    function goToToday(){if(!win.calendarVisible&&planner.view!=="agenda")planner.setView("today");planner.today();miniMonth.page=Cal.month(Cal.parse(planner.selected),0);if(planner.view==="month")editorSurface.jump(dateValue(planner.selected));}
     Shortcut {sequence:"Ctrl+N";enabled:!editorSurface.modalOpen&&!win.creationModalOpen;onActivated:win.newEvent()}
     Shortcut {sequence:"Ctrl+F";enabled:!editorSurface.modalOpen&&!win.creationModalOpen;onActivated:{planner.setView("search");globalSearch.forceActiveFocus();}}
     readonly property bool textInputFocused:activeFocusItem!==null&&typeof activeFocusItem.undo==="function"
@@ -272,7 +278,7 @@ ApplicationWindow {
                     Label {text:modelData.key;color:win.accent;font.pixelSize:12}
                 }
             }
-            Label {Layout.fillWidth:true;text:"Creation and navigation shortcuts pause while editing. Text fields keep their own Undo.";color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}
+            Label {Layout.fillWidth:true;text:"Creation and navigation shortcuts pause while editing. Text fields keep their own Undo.";color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.Wrap}
             Action {Layout.alignment:Qt.AlignRight;text:"Close";onClicked:shortcutsPopup.close()}
         }
     }
@@ -306,8 +312,8 @@ ApplicationWindow {
         contentItem:ColumnLayout {
             spacing:14
             Label {text:"Quick add";color:win.ink;font.pixelSize:23}
-            Field {id:quickInput;Layout.fillWidth:true;maximumLength:1000;placeholderText:"Tomorrow 15:00 Dentist for 45m";Accessible.name:"Quick event input";onTextEdited:quickPopup.refresh();onAccepted:quickPopup.review()}
-            Label {text:"English and German dates. Missing date uses the selected day; missing time uses 09:00 and duration 60 min.";Layout.fillWidth:true;color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}
+            Field {id:quickInput;Layout.fillWidth:true;maximumLength:1000;placeholderText:"Tomorrow 15:00–15:45 Dentist";Accessible.name:"Quick event input";onTextEdited:quickPopup.refresh();onAccepted:quickPopup.review()}
+            Label {text:"English and German dates. Defaults to the selected day, 09:00–10:00.";Layout.fillWidth:true;color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.Wrap}
             Label {visible:!!quickPopup.preview.event;text:quickPopup.preview.event?quickPopup.preview.event.title:"";textFormat:Text.PlainText;Layout.fillWidth:true;color:win.ink;font.pixelSize:17;wrapMode:Text.Wrap}
             Label {text:quickPopup.preview.summary||"";color:win.accent;Layout.fillWidth:true;wrapMode:Text.Wrap}
             Label {visible:quickInput.text.trim().length>0&&!!quickPopup.preview.error;text:quickPopup.preview.error||"";textFormat:Text.PlainText;Layout.fillWidth:true;color:win.danger;wrapMode:Text.Wrap}
@@ -332,7 +338,7 @@ ApplicationWindow {
                     width:templateList.width;spacing:8
                     ColumnLayout {Layout.fillWidth:true;Layout.minimumWidth:0
                         Label {text:modelData.name;textFormat:Text.PlainText;Layout.fillWidth:true;color:win.ink;elide:Text.ElideRight;font.bold:true}
-                        Label {text:(modelData.event.allDay?"All day":modelData.event.time)+" · "+modelData.event.minutes+" min";color:win.muted;font.pixelSize:12}
+                        Label {text:modelData.event.allDay?"All day":Cal.timeRange(modelData.event.time,modelData.event.minutes);color:win.muted;font.pixelSize:12}
                     }
                     Action {text:"Use";onClicked:{var ident=modelData.id;templateLibrary.close();planner.useTemplate(ident);}}
                     Action {text:"Edit…";onClicked:{templateEditPopup.snapshot=JSON.stringify(modelData);templateRename.text=modelData.name;templateEditPopup.problem="";templateEditPopup.open();}}
@@ -340,7 +346,7 @@ ApplicationWindow {
                 ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled}
                 Label {visible:templateList.count===0;anchors.centerIn:parent;text:"No templates yet. Open an event and choose Save template.";width:parent.width;wrapMode:Text.Wrap;color:win.muted;horizontalAlignment:Text.AlignHCenter}
             }
-            Label {text:planner.templates.length+" / 50 templates · local to this app · not included in event-only JSON export";Layout.fillWidth:true;wrapMode:Text.Wrap;color:win.muted;font.pixelSize:11}
+            Label {text:planner.templates.length+" / 50 templates · local to this app · not included in event-only JSON export";Layout.fillWidth:true;wrapMode:Text.Wrap;color:win.muted;font.pixelSize:Theme.type.caption}
         }
     }
     GlassPopup {
@@ -386,16 +392,22 @@ ApplicationWindow {
         Layout.fillWidth: true
         navigation: true
         leftPadding: 34
-        Shape {
+        LyvenIcon {
             x: 12; anchors.verticalCenter: parent.verticalCenter
-            width: 18; height: 18
-            ShapePath {
-                strokeColor: nav.primary ? win.ink : win.muted
-                strokeWidth: 1.55; fillColor: "transparent"
-                capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                PathSvg {path: nav.glyph}
-            }
+            ink: nav.primary ? win.ink : win.muted
+            glyph: nav.glyph
         }
+    }
+    component IconAction: Action {
+        id: iconAction
+        required property string glyph
+        contentItem: LyvenIcon {
+            glyph: iconAction.glyph
+            ink: iconAction.primary ? win.uiColors.backgroundStart : win.ink
+            opacity: iconAction.enabled ? 1 : .45
+        }
+        ToolTip.visible: hovered
+        ToolTip.text: Accessible.name + (shortcutHint ? " · " + shortcutHint : "")
     }
     component CalendarToggle: Action {
         required property var calendar
@@ -412,9 +424,9 @@ ApplicationWindow {
         Rectangle {
             x: 14; anchors.verticalCenter: parent.verticalCenter
             width: 16; height: 16; radius: 5
-            border.color: parent.calendar.color
+            border.color: parent.calendar.shown ? win.line : parent.calendar.color
             color: parent.calendar.shown ? parent.calendar.color : "transparent"
-            Text {anchors.centerIn:parent; text:"✓"; font.bold:true; color:"#141414"; visible:parent.parent.calendar.shown}
+            Text {anchors.centerIn:parent; text:"✓"; font.bold:true; color:Theme.onColor(parent.color); visible:parent.parent.calendar.shown}
         }
     }
     GlassPopup {
@@ -462,24 +474,12 @@ ApplicationWindow {
                     height: 44; width: calendarList.width
                     CalendarToggle {Layout.fillWidth:true; Layout.minimumWidth:0; calendar:calendarRow.modelData}
                     Label {text:calendarRow.modelData.count; color:win.muted}
-                    Action {
-                        text:"Color"
-                        Accessible.name: "Change color for " + calendarRow.modelData.name
-                        onClicked: colorMenu.open()
-                        ActionMenu {
-                            id: colorMenu
-                            light:win.light; accent:win.accent
-                            Repeater {
-                                model:planner.calendarPalette
-                                delegate:ActionMenuItem {
-                                    required property int index
-                                    required property string modelData
-                                    light:win.light; accent:win.accent
-                                    text:["Gray","Blue","Green","Orange","Red","Teal"][index]
-                                    checkable:true; checked:modelData===calendarRow.modelData.color
-                                    onTriggered: calendarPopup.message = planner.configureCalendar(calendarRow.modelData.name,modelData,calendarRow.modelData.shown)
-                                }
-                            }
+                    ColorButton {
+                        colors: win.uiColors; animate: win.motionEnabled
+                        value: calendarRow.modelData.color
+                        label: "Color · " + calendarRow.modelData.name
+                        onChosen: function(hex) {
+                            calendarPopup.message = planner.configureCalendar(calendarRow.modelData.name,hex,calendarRow.modelData.shown)
                         }
                     }
                     Action {
@@ -490,30 +490,21 @@ ApplicationWindow {
                 }
             }
             Rectangle {Layout.fillWidth:true; height:1; color:win.line}
-            Field {
-                id: calendarName
-                Layout.fillWidth: true
-                placeholderText: "New calendar name"
-                Accessible.name: placeholderText
-                maximumLength: 48
-                onAccepted: calendarPopup.add()
-            }
             RowLayout {
-                Repeater {
-                    model: planner.calendarPalette
-                    delegate: Action {
-                        required property string modelData
-                        required property int index
-                        Accessible.name: ["Gray","Blue","Green","Orange","Red","Teal"][index]
-                        Accessible.checkable:true; Accessible.checked:calendarPopup.selectedColor===modelData
-                        onClicked: calendarPopup.selectedColor=modelData
-                        Rectangle {
-                            anchors.centerIn:parent; width:24; height:24; radius:12; color:parent.modelData
-                            Text {anchors.centerIn:parent; text:"✓"; color:"#141414"; font.bold:true; visible:calendarPopup.selectedColor===parent.parent.modelData}
-                        }
-                    }
+                ColorButton {
+                    colors: win.uiColors; animate: win.motionEnabled
+                    value: calendarPopup.selectedColor
+                    label: "New calendar color"
+                    onChosen: function(hex) { calendarPopup.selectedColor = hex }
                 }
-                Item {Layout.fillWidth:true}
+                Field {
+                    id: calendarName
+                    Layout.fillWidth: true
+                    placeholderText: "New calendar name"
+                    Accessible.name: placeholderText
+                    maximumLength: 48
+                    onAccepted: calendarPopup.add()
+                }
                 Action {text:"Add"; primary:true; enabled:calendarName.text.trim().length>0 && !planner.importBusy; onClicked:calendarPopup.add()}
             }
             Label {Layout.fillWidth:true; color:win.danger; text:calendarPopup.message; textFormat:Text.PlainText; visible:!!text; wrapMode:Text.Wrap}
@@ -599,28 +590,30 @@ ApplicationWindow {
                         id:navigationRail
                         readonly property int rowHeight: win.height < 760 ? 32 : 38
                         anchors.left:parent.left;anchors.right:parent.right;spacing:3
-                        readonly property int selectedIndex:win.calendarVisible?1:["today","month","agenda","tasks","search"].indexOf(planner.view)
+                        readonly property int selectedIndex:win.calendarVisible?0:["today","agenda","tasks","search"].indexOf(planner.view)
                         property var selectedItem:null
                         function updateHighlight(){selectedItem=selectedIndex>=0?navigationItems.itemAt(selectedIndex):null;}
                         onSelectedIndexChanged:updateHighlight()
                         Repeater {
                             id:navigationItems
                             onItemAdded:Qt.callLater(navigationRail.updateHighlight)
-                            model:[{id:"today",label:"Today"},{id:"month",label:"Calendar"},{id:"agenda",label:"Agenda"},{id:"tasks",label:"Tasks"},{id:"search",label:"Search"}]
+                            model:[{id:"month",label:"Calendar"},{id:"agenda",label:"Agenda"},{id:"tasks",label:"Tasks"},{id:"search",label:"Search"}]
                             delegate: SidebarAction {
                                 required property var modelData
                                 Layout.preferredHeight: navigationRail.rowHeight
                                 floatingSelection: true
                                 text: modelData.label
                                 glyph: ({
-                                    today: "M9 2a7 7 0 1 0 .01 0M9 5v4l3 2",
                                     month: "M2 4h14v12H2zM2 8h14M5 2v3M13 2v3",
                                     agenda: "M2 4h1M7 4h9M2 9h1M7 9h9M2 14h1M7 14h9",
                                     tasks: "M14 9v6H2V3h9M6 8l3 3 7-8",
                                     search: "M7.5 2a5.5 5.5 0 1 0 .01 0M12 12l4 4"
                                 })[modelData.id]
-                                primary: planner.view===modelData.id || (modelData.id==="month" && win.calendarVisible)
-                                onClicked: planner.setView(modelData.id==="month" ? win.calendarPresentation : modelData.id)
+                                primary: planner.view===modelData.id || (modelData.id==="month" && (win.calendarVisible || planner.view==="today"))
+                                onClicked: {
+                                    planner.setView(modelData.id==="month" ? win.calendarPresentation : modelData.id)
+                                    if (modelData.id==="search") globalSearch.forceActiveFocus()
+                                }
                             }
                         }
                     }
@@ -792,25 +785,10 @@ ApplicationWindow {
                     }
                 }
                 Item {Layout.fillWidth:true;visible:win.calendarVisible||planner.view==="today";Layout.minimumWidth:0;Layout.preferredWidth:Math.max(0,win.width/2-510)}
-                Action {id:previousPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;text:"‹";Accessible.name:"Previous period";onClicked:planner.view==="month"?editorSurface.navigate(-1):planner.navigate(-1)}
+                IconAction {id:previousPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;glyph:Theme.paths.previous;Accessible.name:"Previous period";onClicked:planner.view==="month"?editorSurface.navigate(-1):planner.navigate(-1)}
                 Action {id:todayAction;visible:planner.view!=="settings";text:"Today";onClicked:win.goToToday()}
-                Action {id:nextPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;text:"›";Accessible.name:"Next period";onClicked:planner.view==="month"?editorSurface.navigate(1):planner.navigate(1)}
-                Action {
-                    visible:win.width>=1150&&planner.view!=="settings"
-                    Accessible.name:"Search"
-                    shortcutHint:"Ctrl+F"
-                    onClicked:{planner.setView("search");globalSearch.forceActiveFocus()}
-                    contentItem: Item {
-                        implicitWidth:18
-                        Rectangle {
-                            width:14;height:14;radius:7
-                            anchors.verticalCenter:parent.verticalCenter
-                            color:"transparent";border.width:2;border.color:win.ink
-                            Rectangle {x:11;y:13;width:8;height:2;rotation:45;color:win.ink}
-                        }
-                    }
-                }
-                Action {id:toolsButton;visible:planner.view!=="settings";text:"•••";Accessible.name:"Creation tools";onClicked:creationMenu.open()
+                IconAction {id:nextPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;glyph:Theme.paths.next;Accessible.name:"Next period";onClicked:planner.view==="month"?editorSurface.navigate(1):planner.navigate(1)}
+                IconAction {id:toolsButton;visible:planner.view!=="settings";glyph:Theme.paths.more;Accessible.name:"Creation tools";onClicked:creationMenu.open()
                     ActionMenu {accent:win.accent;id:creationMenu;parent:toolsButton;light:win.light;y:toolsButton.height+4;x:Math.min(0,toolsButton.width-width)
                         ActionMenuItem {accent:win.accent;light:win.light;text:"Jump to date…";shortcutHint:"Ctrl+L";onTriggered:{jumpDate.text=planner.selected;datePopup.open()}}
                         ActionMenuItem {accent:win.accent;light:win.light;text:"New task";onTriggered:editorSurface.openNewTask(win.dateValue(planner.selected))}
@@ -819,7 +797,7 @@ ApplicationWindow {
                     }
                 }
                 Action {visible:planner.view==="tasks";text:"+ Task";primary:planner.view==="tasks";onClicked:editorSurface.openNewTask(win.dateValue(planner.selected))}
-                Action {visible:planner.view!=="settings";text:"+";Accessible.name:"New event";shortcutHint:"Ctrl+N";primary:planner.view!=="tasks";onClicked:win.newEvent()}
+                IconAction {visible:planner.view!=="settings";glyph:Theme.paths.add;Accessible.name:"New event";shortcutHint:"Ctrl+N";primary:planner.view!=="tasks";onClicked:win.newEvent()}
             }
             Rectangle {Layout.fillWidth:true;height:1;color:win.line}
             Label {
@@ -834,7 +812,7 @@ ApplicationWindow {
                 Layout.fillWidth:true;implicitHeight:76
                 RowLayout {
                     anchors.fill:parent;anchors.margins:12
-                    Label {Layout.fillWidth:true;text:planner.sandboxed?"Update and reload the Plasma widget from the desktop, then check again. Editing stays disabled until the shared storage is compatible.":"Update the desktop calendar once so the app and widget can share data safely. This briefly reloads the desktop and panels. The app is read-only until connected.";color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}
+                    Label {Layout.fillWidth:true;text:planner.sandboxed?"Update and reload the Plasma widget from the desktop, then check again. Editing stays disabled until the shared storage is compatible.":"Update the desktop calendar once so the app and widget can share data safely. This briefly reloads the desktop and panels. The app is read-only until connected.";color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.Wrap}
                     Action {text:planner.sandboxed?"Check again":"Connect";primary:true;onClicked:planner.sandboxed?planner.reload():planner.refreshWidget()}
                 }
             }
@@ -855,7 +833,7 @@ ApplicationWindow {
                         Layout.fillWidth:true;Layout.fillHeight:true;Layout.preferredWidth:600;Layout.minimumHeight:200;Layout.preferredHeight:500
                         ColumnLayout {
                             anchors.fill:parent;anchors.margins:16;spacing:12
-                            RowLayout {Layout.fillWidth:true;Label {Layout.fillWidth:true;text:"Your day";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink} Label {text:planner.dayItems.length+(planner.dayItems.length===1?" entry":" entries");color:win.muted;font.pixelSize:11}}
+                            RowLayout {Layout.fillWidth:true;Label {Layout.fillWidth:true;text:"Your day";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink} Label {text:planner.dayItems.length+(planner.dayItems.length===1?" entry":" entries");color:win.muted;font.pixelSize:Theme.type.caption}}
                             Rectangle {
                                 visible:win.nextAppointment!==null
                                 Layout.fillWidth:true;implicitHeight:74;radius:8
@@ -864,7 +842,7 @@ ApplicationWindow {
                                     anchors.fill:parent;anchors.margins:12;spacing:12
                                     Label {text:win.nextAppointment?win.nextAppointment.time:"";color:win.accent;font.pixelSize:23;font.weight:Font.DemiBold}
                                     ColumnLayout {Layout.fillWidth:true;spacing:4
-                                        Label {text:planner.selected===Qt.formatDateTime(win.clockNow,"yyyy-MM-dd")?"UP NEXT":"FIRST TIME BLOCK";color:win.muted;font.pixelSize:10;font.letterSpacing:.8}
+                                        Label {text:planner.selected===Qt.formatDateTime(win.clockNow,"yyyy-MM-dd")?"UP NEXT":"FIRST TIME BLOCK";color:win.muted;font.pixelSize:Theme.type.caption;font.weight:Font.Medium}
                                         BalancedTitle {Layout.fillWidth:true;sourceText:win.nextAppointment?win.nextAppointment.title:"";textFormat:Text.PlainText;color:win.ink;font.pixelSize:14;font.weight:Font.DemiBold;elide:Text.ElideRight}
                                     }
                                     Action {text:"Open";onClicked:planner.edit(win.nextAppointment.id,win.nextAppointment.occurrenceDate,true)}
@@ -892,7 +870,7 @@ ApplicationWindow {
                                             Action {text:"✓";Accessible.name:"Complete task";onClicked:planner.toggleTask(modelData.id,modelData.occurrenceDate,modelData.fingerprint)}
                                             Item {Layout.fillWidth:true}
                                             Action {text:"Schedule";onClicked:win.planTask(modelData)}
-                                            Action {text:"↗";Accessible.name:"Edit task";onClicked:planner.edit(modelData.id,modelData.occurrenceDate,true)}
+                                            IconAction {glyph:Theme.paths.edit;Accessible.name:"Edit task";onClicked:planner.edit(modelData.id,modelData.occurrenceDate,true)}
                                         }
                                     }
                                 }
@@ -939,8 +917,10 @@ ApplicationWindow {
                         danger:win.danger
                         panelColor:win.uiColors.backgroundStart
                         clockNow: win.clockNow
-                        onEditRequested:function(eventId, occurrenceDate) {
+                        onEditRequested:function(eventId, occurrenceDate, bounds) {
                             planner.edit(eventId,occurrenceDate,true);
+                            editorSurface.positionBeside(bounds)
+
                         }
                         onMoveRequested:function(eventId, occurrenceDate, targetDate, minute, fingerprint) {
                             planner.move(eventId,occurrenceDate,targetDate,minute,fingerprint);
@@ -1018,7 +998,7 @@ ApplicationWindow {
                             Repeater {model:planner.dateHints;delegate:Action {required property var modelData;text:modelData.label+" · "+modelData.date;onClicked:{planner.selectDate(modelData.date);planner.setView("today");}}}
                             Item {Layout.fillWidth:true}
                         }
-                        Label {text:planner.view==="tasks"?"Undated tasks stay here. Scheduled tasks also appear in the calendar.":"Search all months and years · includes projects and checklist steps";Layout.fillWidth:true;wrapMode:Text.Wrap;color:win.muted;font.pixelSize:11}
+                        Label {text:planner.view==="tasks"?"Undated tasks stay here. Scheduled tasks also appear in the calendar.":"Search all months and years · includes projects and checklist steps";Layout.fillWidth:true;wrapMode:Text.Wrap;color:win.muted;font.pixelSize:Theme.type.caption}
                         RefreshListView {refreshSource:planner;contextKey:[planner.view,planner.query,planner.kind,planner.category,planner.projectFilter,planner.priorityFilter,planner.taskOrder,planner.planningFilter].join("|");id:resultList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.view==="tasks"?planner.results.filter(function(e){return e.task;}):planner.results;delegate:Entry {required property var modelData;width:resultList.width;record:modelData;showDate:true} ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled} Label {anchors.centerIn:parent;text:"No matching entries.";color:win.muted;visible:resultList.count===0}}
                     }
                 }
@@ -1031,7 +1011,7 @@ ApplicationWindow {
                             width:settingsScroll.availableWidth-(settingsVerticalScroll.visible?settingsVerticalScroll.width+8:0);spacing:18
                             Label {text:"Your calendar, your data";color:win.ink;font.pixelSize:22;font.bold:true}
                             Label {Layout.fillWidth:true;text:planner.sharedStorage?"The app and widget share a local database. The app backs up your data before changes and detects conflicting edits to the same event.":"Calendar data stays in this app. Import a JSON backup to bring in existing events. Automatic backups protect local changes.";color:win.muted;font.pixelSize:13;wrapMode:Text.Wrap}
-                            RowLayout {Action {text:planner.remindersEnabled?"✓ Reminders enabled":"Enable reminders";primary:planner.remindersEnabled;onClicked:planner.setReminders(!planner.remindersEnabled)} Label {Layout.fillWidth:true;text:"Reminders run while the app is open or running in the system tray.";color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}}
+                            RowLayout {Action {text:planner.remindersEnabled?"✓ Reminders enabled":"Enable reminders";primary:planner.remindersEnabled;onClicked:planner.setReminders(!planner.remindersEnabled)} Label {Layout.fillWidth:true;text:"Reminders run while the app is open or running in the system tray.";color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.Wrap}}
                             Label {Layout.fillWidth:true;text:win.trayAvailable?"When reminders are enabled, closing the window keeps the app in the system tray. Use the tray menu or Ctrl+Q to quit.":"No system tray available: keep the app open for reminders.";color:win.muted;wrapMode:Text.Wrap;font.pixelSize:12}
                             Action {text:planner.autoStart?"✓ Start at login":"Start at login";primary:planner.autoStart;onClicked:planner.setAutoStart(!planner.autoStart)}
                             Label {text:"Theme";color:win.ink;font.pixelSize:16;font.bold:true}
@@ -1081,8 +1061,8 @@ ApplicationWindow {
                             Label {Layout.fillWidth:true;text:"ICS exports events for other calendar apps. JSON also preserves tasks, categories, reminders and repeat exceptions, but not the template library. Templates are included in automatic SQLite backups. Import adds new IDs without overwriting existing entries.";color:win.muted;wrapMode:Text.Wrap;font.pixelSize:12}
                             Label {text:"Keyboard";color:win.ink;font.pixelSize:16;font.bold:true}
                             Label {text:"Ctrl+N · New event\nCtrl+L · Jump to date\nCtrl+F · Search\nCtrl+Z · Undo last change\nCtrl+Q · Quit app and reminders";color:win.muted;font.pixelSize:13;lineHeight:1.7}
-                            Label {Layout.fillWidth:true;text:"Database: "+planner.databasePath;textFormat:Text.PlainText;color:win.muted;font.pixelSize:10;wrapMode:Text.WrapAnywhere}
-                            Label {Layout.fillWidth:true;text:"Account sync is not configured. This calendar stores your data locally.";color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}
+                            Label {Layout.fillWidth:true;text:"Database: "+planner.databasePath;textFormat:Text.PlainText;color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.WrapAnywhere}
+                            Label {Layout.fillWidth:true;text:"Account sync is not configured. This calendar stores your data locally.";color:win.muted;font.pixelSize:Theme.type.caption;wrapMode:Text.Wrap}
                         }
                     }
                 }
@@ -1116,9 +1096,9 @@ ApplicationWindow {
             Label {Layout.fillWidth:true;text:win.planningTask?win.planningTask.title:"Free time";textFormat:Text.PlainText;color:win.ink;font.pixelSize:20;font.bold:true;wrapMode:Text.Wrap}
             Label {Layout.fillWidth:true;text:win.slotDate+" · "+(win.planningTask?win.planningTask.minutes:0)+" minutes";color:win.muted;wrapMode:Text.Wrap}
             RowLayout {Layout.fillWidth:true
-                Action {text:"‹";Accessible.name:"Previous planning day";onClicked:win.shiftSlots(-1)}
+                IconAction {glyph:Theme.paths.previous;Accessible.name:"Previous planning day";onClicked:win.shiftSlots(-1)}
                 Field {id:slotDateField;Layout.fillWidth:true;placeholderText:"YYYY-MM-DD";maximumLength:10;Accessible.name:"Date for available time slots";onAccepted:{win.slotDate=text;win.refreshSlots();}}
-                Action {text:"›";Accessible.name:"Next planning day";onClicked:win.shiftSlots(1)}
+                IconAction {glyph:Theme.paths.next;Accessible.name:"Next planning day";onClicked:win.shiftSlots(1)}
                 Action {text:"Find";onClicked:{win.slotDate=slotDateField.text;win.refreshSlots();}}
             }
             Label {Layout.fillWidth:true;visible:win.slotError!=="";text:win.slotError;color:win.danger;wrapMode:Text.Wrap}
@@ -1165,7 +1145,7 @@ ApplicationWindow {
                     Layout.preferredWidth:index===1?220:300;Layout.preferredHeight:12;radius:5
                     color:Qt.rgba(win.tint.r,win.tint.g,win.tint.b,win.light?.2:.16)
                 }}
-                Label {text:"Reading backup details…";color:win.muted;font.pixelSize:11}
+                Label {text:"Reading backup details…";color:win.muted;font.pixelSize:Theme.type.caption}
             }
             ProgressBar {
                 Layout.fillWidth:true;from:0;to:100;value:planner.importProgress
@@ -1192,6 +1172,6 @@ ApplicationWindow {
         }
         function onEditRequested(event){editorSurface.openEvent(event);}
         function onCreateRequested(event){editorSurface.openDraft(event);}
-        function onChanged(){if(win.calendarVisible)win.calendarPresentation=planner.view;if(!editorSurface.modalOpen){editorSurface.events=planner.events;if(Qt.formatDateTime(editorSurface.selected,"yyyy-MM-dd")!==planner.selected)editorSurface.select(win.dateValue(planner.selected));}}
+        function onChanged(){if(win.calendarVisible||planner.view==="today")win.calendarPresentation=planner.view;if(!editorSurface.modalOpen){editorSurface.events=planner.events;if(Qt.formatDateTime(editorSurface.selected,"yyyy-MM-dd")!==planner.selected)editorSurface.select(win.dateValue(planner.selected));}}
     }
 }

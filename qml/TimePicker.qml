@@ -20,19 +20,20 @@ GlassPopup {
     component PickerSpin: GlassSpinBox {
         inkColor:picker.ink; accentColor:picker.accent; fieldColor:picker.field; lineColor:picker.line
     }
+    property bool ending: false
     signal picked(string value)
     width:Math.min(parent?parent.width-12:320,320)
     modal:true;focus:true;padding:16
     background:ContinuousSurface {radius:16;color:picker.panel;border.color:picker.accent}
-    function openFor(value){var parts=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);hours.value=parts?Number(parts[1]):9;minutes.value=parts?Number(parts[2]):0;open();}
+    function openFor(value, isEnd){ending=!!isEnd;var parts=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);hours.value=parts?Number(parts[1]):9;minutes.value=parts?Number(parts[2]):0;open();}
     function choose(){picked(Cal.pad(hours.value)+":"+Cal.pad(minutes.value));close();}
     contentItem:ColumnLayout {
         spacing:12
-        Label {text:"Start time · 24-hour";color:picker.ink;font.bold:true}
+        Label {text:picker.ending?"End time · 24-hour":"Start time · 24-hour";color:picker.ink;font.bold:true}
         RowLayout {
-            PickerSpin {id:hours;from:0;to:23;editable:true;wrap:true;Accessible.name:"Start hour";Layout.fillWidth:true}
+            PickerSpin {id:hours;from:0;to:23;editable:true;wrap:true;Accessible.name:picker.ending?"End hour":"Start hour";Layout.fillWidth:true}
             Label {text:":";color:picker.ink}
-            PickerSpin {id:minutes;from:0;to:59;stepSize:5;editable:true;wrap:true;Accessible.name:"Start minute";Layout.fillWidth:true}
+            PickerSpin {id:minutes;from:0;to:59;stepSize:5;editable:true;wrap:true;Accessible.name:picker.ending?"End minute":"Start minute";Layout.fillWidth:true}
         }
         RowLayout {
             Repeater {model:["09:00","12:00","15:00"];delegate:PickerButton {required property string modelData;text:modelData;onClicked:{picker.picked(modelData);picker.close();}}}

@@ -2,7 +2,7 @@
 
 **Liquid Calendar 0.3.9.5** · Beta prerelease · **9 November 2026** · Tag `v0.3.9.5`.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md).
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.5) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md).
 
 Fixes native reminder argument handling and UI blocking, with asynchronous queue/completion, timeout/retry tracking, pause cancellation and shutdown cleanup. See [the audit](BUG_AUDIT_0.3.9.5.md).
 

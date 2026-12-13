@@ -2,7 +2,7 @@
 
 **Liquid Calendar 0.3.9.4** · Beta prerelease · **2 November 2026** · Tag `v0.3.9.4`.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.4) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md).
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.4) · [Release notes](../RELEASE_NOTES.md) · [Known issues](../KNOWN_ISSUES.md).
 
 Includes all changes after 0.3.9.3: command search and keyboard help, contextual shortcuts and Undo feedback, copied task attachments and portable version-2 JSON backups, balanced title layouts, shared continuous corner contours, preserved refresh position/selection/checklists, cancellable background JSON import and retargetable popup/dialog motion.
 

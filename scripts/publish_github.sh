@@ -6,7 +6,7 @@ cd -- "$release_root"
 command -v gh >/dev/null || { echo 'Install the GitHub CLI from https://cli.github.com/ and run gh auth login first.' >&2; exit 1; }
 gh auth status >/dev/null
 release_owner="${1:-$(gh api user --jq .login)}"
-release_repo="$release_owner/liquid-calendar"
+release_repo="$release_owner/Lyven-calendar"
 release_version="$(tr -d '\r\n' < VERSION)"
 release_tag="v$release_version"
 [[ -z "$(git status --porcelain)" ]] || { echo 'Commit or review all source changes before publishing.' >&2; exit 1; }

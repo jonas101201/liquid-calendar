@@ -1,4 +1,4 @@
-# Liquid Calendar — Local-First Security Plan
+# Lyven Calendar — Local-First Security Plan
 
 **Status: Proposed requirements, not implemented functionality.** The current Calendar beta stores user data in an **unencrypted SQLite database** and maintains local backups. Do not describe the application as providing database-at-rest encryption until a tested implementation is released.
 

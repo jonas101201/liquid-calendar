@@ -2,7 +2,7 @@
 
 Version: **0.3.9.2-beta.2** · Title: **Liquid Calendar 0.3.9.2 Beta 2** · **30 October 2026**.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.2-beta.2) · [Release notes](../RELEASE_NOTES.md).
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.2-beta.2) · [Release notes](../RELEASE_NOTES.md).
 
 Publishes the [0.3.9.2 source corrections](RELEASE_0.3.9.2.md) and the first separate Flatpak beta. The earlier merge/display implementation incorrectly combined independent contents or flagged intentional related events as conflicts; inner cards could cover the outer title. Independent linked records, contained cards in one outer lane, selective conflict detection and cleaner styling replace it. Previously destructive merges cannot be reconstructed automatically.
 

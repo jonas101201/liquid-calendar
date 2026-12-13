@@ -8,7 +8,7 @@ SHARED_FILES = (
     'ContinuousShape.qml', 'ContinuousSurface.qml', 'BalancedTitle.qml', 'GlassPopup.qml', 'PopupMotion.qml', 'GlassDialog.qml',
     'Calendar.js', 'Theme.js',
     'DatePicker.qml',
-    'TimePicker.qml',
+    'TimePicker.qml', 'TimeRange.qml', 'BreakEditor.qml', 'ColorButton.qml', 'LyvenIcon.qml',
     'ActionMenu.qml',
     'ActionMenuItem.qml',
     'GlassTextField.qml',

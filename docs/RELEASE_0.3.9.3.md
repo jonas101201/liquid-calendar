@@ -2,7 +2,7 @@
 
 **Liquid Calendar 0.3.9.3** · Beta prerelease · **31 October 2026** · Tag `v0.3.9.3`.
 
-[Release and downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.3) · [Release notes](../RELEASE_NOTES.md) · [Audit and resolutions](BUG_AUDIT_0.3.9.2_BETA_2_FOLLOWUP.md).
+[Release and downloads](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.9.3) · [Release notes](../RELEASE_NOTES.md) · [Audit and resolutions](BUG_AUDIT_0.3.9.2_BETA_2_FOLLOWUP.md).
 
 Corrects three reproduced Beta 2 failures: incomplete automatic daily backups suppressing retries, nested horizontal dragging changing start times, and Flatpak autostart timeout leaving the remote request active. Backup copies are serialized, validated and atomically published; invalid current daily files are repaired. Dragging uses original times and movement deltas. Timeout closes the actual request handle and permits clean retries.
 

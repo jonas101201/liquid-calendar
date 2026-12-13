@@ -31,7 +31,7 @@ from logic import (
     fingerprint,
     free_slots,
     instances,
-    merge_events, validate_calendar,
+    merge_events, validate_calendar, validate_color,
     occurrence_draft,
     occurs,
     parse,
@@ -161,7 +161,10 @@ class Bridge(QObject):
     def quickPreview(self,text):
         try:
             event=quick_entry(text,dt.date.today(),self._selected)
-            return {'event':event,'summary':event['date']+' · '+('All day' if event['allDay'] else event['time'])+' · '+str(event['minutes'])+' min','error':''}
+            hour,minute=map(int,event['time'].split(':'))
+            end=hour*60+minute+event['minutes']
+            times=event['time']+f'–{end//60%24:02d}:{end%60:02d}'+(' (+1)' if end>=1440 else '')
+            return {'event':event,'summary':event['date']+' · '+('All day' if event['allDay'] else times),'error':''}
         except Exception as e:return {'error':str(e),'summary':''}
     @Slot(str,str,result=bool)
     def saveTemplate(self,name,snapshot):
@@ -248,7 +251,8 @@ class Bridge(QObject):
         try:
             name = name.strip()
             validate_calendar(name)
-            if color not in self.calendarColors:raise ValueError('Choose a calendar color.')
+            validate_color(color)
+            color = color.lower()
             rows = self.calendars
             for row in rows:
                 if row['name']==name:
@@ -279,9 +283,9 @@ class Bridge(QObject):
 
     def calendar_rows(self,rows):
         colors = {row['name']:row['color'] for row in self.calendars}
-        if len(colors)>1 or colors['Personal']!=self.calendarColors[0]:
-            for row in rows:
-                row['calendarColor'] = colors[row['event'].get('calendar','Personal')]
+        for row in rows:
+            event = row['event']
+            row['calendarColor'] = event.get('eventColor') or colors[event.get('calendar','Personal')]
         return rows
 
     @Property(str,notify=errorChanged)
@@ -508,7 +512,7 @@ class Bridge(QObject):
         if not draft_snapshot:return source
         draft=json.loads(draft_snapshot)
         validate([draft])
-        editable={'calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until'}
+        editable={'breaks','eventColor','calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until'}
         identity=lambda entry:{k:v for k,v in entry.items() if k not in editable}
         if identity(draft)!=identity(source):
             raise ValueError("The event identity or series metadata cannot be changed by merging.")
@@ -573,7 +577,7 @@ class Bridge(QObject):
                 raise ConflictError("This event has changed. Reopen it before unlinking.")
             draft=json.loads(draft_snapshot) if draft_snapshot else source
             validate([draft])
-            editable={'calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until','task','priority','project','checklist','weekdays'}
+            editable={'breaks','eventColor','calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until','task','priority','project','checklist','weekdays'}
             if {k:v for k,v in source.items() if k not in editable}!={k:v for k,v in draft.items() if k not in editable}:
                 raise ValueError("The event identity cannot be changed by unlinking.")
             group=source.get('groupId')

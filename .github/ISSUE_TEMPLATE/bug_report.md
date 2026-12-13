@@ -5,7 +5,7 @@ title: ''
 labels: bug
 ---
 
-Check [known issues](https://github.com/jonas101201/liquid-calendar/blob/main/KNOWN_ISSUES.md) before reporting. Include your exact beta version (current release: `0.3.8.1` (beta prerelease)).
+Check [known issues](https://github.com/jonas101201/Lyven-calendar/blob/main/KNOWN_ISSUES.md) before reporting. Include your exact beta version.
 
 **Version / OS / Plasma / Python**
 

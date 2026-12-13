@@ -4,6 +4,17 @@ var MAX_EVENTS = 10000;
 function textLength(text) { return Array.from(text).length; }
 function key(d) { return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
 function pad(n) { return n < 10 ? '0'+n : ''+n; }
+function clockMinutes(time) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return -1;
+    return Number(time.slice(0,2))*60 + Number(time.slice(3));
+}
+function endTime(time, minutes) {
+    var end = (clockMinutes(time) + minutes) % 1440;
+    return pad(Math.floor(end/60)) + ":" + pad(end%60);
+}
+function timeRange(time, minutes) {
+    return time + "–" + endTime(time, minutes) + (clockMinutes(time)+minutes >= 1440 ? " (+1)" : "");
+}
 function parse(s) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
     var p=s.split('-').map(Number), d=new Date(p[0],p[1]-1,p[2],12);
@@ -13,12 +24,31 @@ function add(d,n) { return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,1
 function monday(d) { return add(d,-((d.getDay()+6)%7)); }
 function month(d,n) { return new Date(d.getFullYear(),d.getMonth()+n,1,12); }
 function isUndated(e) {return e.task===true&&e.date===''&&e.time==='';}
+function validBreaks(pauses, duration) {
+    if (!Array.isArray(pauses)) return false;
+    var end = 0;
+    for (var p of pauses) {
+        if (!p || Object.keys(p).length !== 2 || !Number.isInteger(p.offset) || !Number.isInteger(p.minutes) ||
+            p.offset < Math.max(1,end) || p.minutes < 1) return false;
+        end = p.offset + p.minutes;
+        if (end >= duration) return false;
+    }
+    return true;
+}
+function breakLabel(event) {
+    if (!event.breaks || !event.breaks.length) return "";
+    return "Ⅱ  " + event.breaks.map(function(p) {
+        return endTime(event.time,p.offset) + "–" + endTime(event.time,p.offset+p.minutes);
+    }).join(", ");
+}
 function valid(e) {
     return e && typeof e.id==='string' && e.id.length>0 && textLength(e.id)<=150 &&
+        (e.eventColor===undefined || (typeof e.eventColor==='string' && /^#[0-9a-fA-F]{6}$/.test(e.eventColor))) &&
         typeof e.title==='string' && e.title.trim().length>0 && textLength(e.title)<=200 &&
         typeof e.date==='string' && typeof e.time==='string' &&
         (isUndated(e)?e.repeat==='none'&&e.until===''&&e.allDay===false&&(e.reminder===undefined||e.reminder===-1)&&Object.keys(e.exceptions||{}).length===0:!!parse(e.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)) &&
         Number.isInteger(e.minutes) && e.minutes>=5 && e.minutes<=1440 &&
+        (e.breaks===undefined || (validBreaks(e.breaks,e.minutes) && (!e.breaks.length || (!e.allDay && !!e.time)))) &&
         ['none','daily','weekly','monthly','yearly'].indexOf(e.repeat)>=0 &&
         typeof e.until==='string' && (e.until==='' || (!!parse(e.until) && e.until>=e.date)) &&
         typeof e.allDay==='boolean' && typeof e.task==='boolean' && typeof e.done==='boolean' &&

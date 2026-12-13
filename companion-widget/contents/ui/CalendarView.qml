@@ -96,14 +96,18 @@ Item {
         if(mode===0) { var next=Cal.month(page,n);if(!Cal.parse(Cal.key(next)))return;page=next; selected=new Date(page); }
         else select(Cal.add(selected,n*(mode===1?7:30)));
     }
+    function entryColor(e) { return e.eventColor || colors[e.category] }
     function openEvent(e, date) {
         editor.selectedWeekdays=e&&e.weekdays?e.weekdays.slice():[];
         editor.checklist=JSON.parse(JSON.stringify(e&&e.checklist?e.checklist:[]));
         priorityBox.currentIndex=e&&e.priority?e.priority:0;projectField.text=e&&e.project?e.project:"";
         editor.original=e||null;
         editor.eventId=e?e.id:"";
+        breakEditor.load(e)
+        editor.customColor=e?.eventColor || ""
         titleField.text=e?e.title:""; dateField.text=e&&e.date?e.date:Cal.key(date||selected);
-        timeField.text=e&&e.time?e.time:"09:00"; durationField.value=e?e.minutes:60;
+        durationField.value=e?e.minutes:60;
+        timeRange.load(e&&e.time?e.time:"09:00",durationField.value);
         allDay.checked=e?e.allDay:false; task.checked=e?e.task:false; scheduled.checked=e?!!e.date:true;
         repeatBox.currentIndex=e?["none","daily","weekly","monthly","yearly"].indexOf(e.repeat):0;
         untilField.text=e?e.until:""; locationField.text=e?e.location:""; notesField.text=e?e.notes:"";
@@ -150,7 +154,7 @@ Item {
         bottomPadding: 6
         implicitHeight: Math.max(34, contentItem.implicitHeight+topPadding+bottomPadding)
         implicitWidth: Math.max(34, contentItem.implicitWidth+leftPadding+rightPadding)
-        contentItem: Text { textFormat:Text.PlainText; clip:true; text:control.text; opacity:control.enabled?1:.5; color:control.tint; font.pixelSize:12; font.weight:Font.Medium; horizontalAlignment:Text.AlignHCenter; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
+        contentItem: Text { textFormat:Text.PlainText; clip:true; text:control.text; opacity:control.enabled?1:.5; color:control.tint; font.pixelSize:Theme.type.caption; font.weight:Font.Medium; horizontalAlignment:Text.AlignHCenter; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
         background: Rectangle { radius:11; color:control.down?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.25):control.hovered? (root.light?"#180e254e":"#18ffffff") : "transparent"; border.width:1; border.color:control.activeFocus||control.highlighted?root.accentInk:root.line }
     }
     component GlassField: GlassTextField { inkColor:root.ink; accentColor:root.accent; fieldColor:root.field; lineColor:root.line; mutedColor:root.muted }
@@ -196,17 +200,22 @@ Item {
         readonly property var group:Cal.groupDetails(root.events,entry.event,root.linkedGroups)
         implicitHeight:Math.max((root.compact?62:72)+(group.id?20:0),cardDetails.implicitHeight+20)
         radius: 13
-        color: root.light ? "#80ffffff" : "#16ffffff"
+        readonly property color entryTint: root.entryColor(entry.event)
+        color: Theme.wash(entryTint,root.light,false)
         border.color: card.group.id?root.accent:root.line
         RowLayout {
             anchors.left:parent.left; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; anchors.margins:10; spacing:10
-            Rectangle { Layout.preferredWidth:3; Layout.fillHeight:true; radius:2; color:root.colors[card.entry.event.category] }
+            Rectangle { Layout.preferredWidth:3; Layout.fillHeight:true; radius:2; color:root.entryColor(card.entry.event) }
             GlassCheck { visible:card.entry.event.task; checked:card.entry.event.done; onClicked:root.toggleTask(card.entry.event,card.entry.occurrenceDate||card.entry.date); Accessible.name:card.entry.event.repeat!=="none"&&card.entry.event.done?"Reopen completed series":"Task completed" }
             ColumnLayout {
                 id:cardDetails
                 Layout.fillWidth:true; Layout.minimumWidth:0; spacing:4
                 BalancedTitle { Layout.fillWidth:true; sourceText:card.entry.event.title; color:root.ink; font.pixelSize:13; font.weight:Font.DemiBold; font.strikeout:card.entry.event.task&&card.entry.event.done; elide:Text.ElideRight }
-                Label { Layout.fillWidth:true; textFormat:Text.PlainText; text:Cal.isUndated(card.entry.event)?"Undated · "+card.entry.event.minutes+" min":(card.showDate?root.dateText(Cal.parse(card.entry.date),root.globalMode?"dd.MM.yyyy":"ddd, dd MMM")+" · ":"")+(card.entry.event.allDay?"All day":(card.entry.carry?"Continued · 00:00":card.entry.event.time)+" · "+(card.entry.carry?card.entry.segmentMinutes:card.entry.event.minutes)+" min")+(card.entry.event.location?" · "+card.entry.event.location:"")+(card.entry.event.repeat!=="none"?" · Series":""); color:root.muted; font.pixelSize:11; elide:Text.ElideRight }
+                Label {
+                    Layout.fillWidth:true; visible:!!text; elide:Text.ElideRight
+                    text:Cal.breakLabel(card.entry.event); color:root.muted; font.pixelSize:Theme.type.caption
+                }
+                Label { Layout.fillWidth:true; textFormat:Text.PlainText; text:Cal.isUndated(card.entry.event)?"Undated · "+card.entry.event.minutes+" min":(card.showDate?root.dateText(Cal.parse(card.entry.date),root.globalMode?"dd.MM.yyyy":"ddd, dd MMM")+" · ":"")+(card.entry.event.allDay?"All day":card.entry.carry?"Continued · "+Cal.timeRange("00:00",card.entry.segmentMinutes):Cal.timeRange(card.entry.event.time,card.entry.event.minutes))+(card.entry.event.location?" · "+card.entry.event.location:"")+(card.entry.event.repeat!=="none"?" · Series":""); color:root.muted; font.pixelSize:Theme.type.caption; elide:Text.ElideRight }
                 Label {visible:!!card.group.id;Layout.fillWidth:true;text:"↔ "+card.group.label+" · "+card.group.peers.map(function(e){return e.title;}).join(", ");textFormat:Text.PlainText;color:root.accentInk;font.pixelSize:10;elide:Text.ElideRight}
             }
             GlassButton { text:root.globalMode&&!Cal.isUndated(card.entry.event)?"Go to day":"Open"; onClicked:root.globalMode&&!Cal.isUndated(card.entry.event)?root.jumpResult(card.entry):root.openEvent(card.entry.event); Accessible.name:(root.globalMode&&!Cal.isUndated(card.entry.event)?"Jump to day: ":"Edit entry: ")+card.entry.event.title }
@@ -305,7 +314,7 @@ Item {
                             readonly property bool now:Cal.key(day)===Cal.key(root.today)
                             readonly property var entries:Cal.instances(root.events,day,1,"",root.categoryFilter,root.kindFilter)
                             readonly property int count:entries.length
-                            readonly property color eventColor:count>0?root.colors[entries[0].event.category]:root.accent
+                            readonly property color eventColor:count>0?root.entryColor(entries[0].event):root.accent
                             Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:Math.max(24,Math.min(44,(root.height-400)/6))
                             radius:11
                             color:chosen?Qt.rgba(root.accentInk.r,root.accentInk.g,root.accentInk.b,.25):count>0?Qt.rgba(eventColor.r,eventColor.g,eventColor.b,root.light?.20:.23):hover.hovered?(root.light?"#130e254e":"#14ffffff"):"transparent"
@@ -324,7 +333,7 @@ Item {
                                 anchors.top:parent.top; anchors.right:parent.right; anchors.margins:2
                                 width:root.compact?(cell.count>9?16:11):(cell.count>9?20:14); height:root.compact?11:14; radius:7
                                 color:cell.eventColor
-                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:cell.eventColor.hslLightness<.5?"white":"#181818"; font.pixelSize:root.compact?8:9; font.bold:true }
+                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:Theme.onColor(cell.eventColor); font.pixelSize:root.compact?8:9; font.bold:true }
                             }
                             Row {
                                 anchors.horizontalCenter:parent.horizontalCenter; anchors.bottom:parent.bottom; anchors.bottomMargin:4; spacing:3
@@ -333,7 +342,7 @@ Item {
                                     delegate:Rectangle {
                                         required property int index
                                         width:9; height:3; radius:2
-                                        color:root.colors[cell.entries[index].event.category]
+                                        color:root.entryColor(cell.entries[index].event)
                                     }
                                 }
                             }
@@ -398,7 +407,7 @@ Item {
         RowLayout {
             visible:root.deletedEntry!==null
             Layout.fillWidth:true
-            Label { Layout.fillWidth:true; Layout.minimumWidth:0; text:"Entry deleted"; color:root.muted; font.pixelSize:11; elide:Text.ElideRight }
+            Label { Layout.fillWidth:true; Layout.minimumWidth:0; text:"Entry deleted"; color:root.muted; font.pixelSize:Theme.type.caption; elide:Text.ElideRight }
             GlassButton { text:"Undo"; tint:root.accentInk; onClicked:root.undoDelete() }
         }
         Rectangle { Layout.fillWidth:true; height:1; color:root.line }
@@ -451,9 +460,10 @@ Item {
     }
     Popup {
         id:editor
+        property string customColor: ""
         DatePicker {id:untilPicker;parent:editor.contentItem;anchors.centerIn:parent;light:root.light;onPicked:function(value){untilField.text=value;}}
         DatePicker {id:datePicker;parent:editor.contentItem;anchors.centerIn:parent;light:root.light;onPicked:function(value){dateField.text=value;}}
-        TimePicker {id:timePicker;parent:editor.contentItem;anchors.centerIn:parent;light:root.light;onPicked:function(value){timeField.text=value;}}
+        TimePicker {id:timePicker;parent:editor.contentItem;anchors.centerIn:parent;light:root.light;onPicked:function(value){if(ending)timeRange.setEnd(value);else timeRange.moveStart(value);}}
         property var checklist:[]
         property var selectedWeekdays:[]
         function weeklyDays(){var date=Cal.parse(dateField.text);return selectedWeekdays.length?selectedWeekdays:[Cal.isoWeekday(date||new Date())];}
@@ -478,17 +488,64 @@ Item {
                 id:editorScroll; Layout.fillWidth:true; Layout.fillHeight:true; contentWidth:availableWidth; clip:true
                 ColumnLayout {
                     width:editorScroll.availableWidth; spacing:8
-                    Label { text:"Title"; color:root.muted }
-                    GlassField { id:titleField; Accessible.name:"Title"; Layout.fillWidth:true; maximumLength:400; placeholderText:"What are you planning?"; selectByMouse:true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        GlassField {
+                            id: titleField
+                            Accessible.name: "Title"
+                            Layout.fillWidth: true; Layout.minimumWidth: 0
+                            maximumLength: 400; placeholderText: "What are you planning?"
+                            selectByMouse: true
+                            font.pixelSize: Theme.type.title; font.weight: Font.Medium
+                        }
+                        ColorButton {
+                            id: eventColorButton
+                            colors: root.uiColors
+                            label: task.checked ? "Task color" : "Event color"
+                            value: editor.customColor
+                            allowReset: true
+                            inheritedColor: root.colors[categoryBox.currentIndex] || root.muted
+                            onChosen: function(hex) { editor.customColor = hex }
+                        }
+                    }
                     RowLayout {
                         visible:!task.checked||scheduled.checked
                         Layout.fillWidth:true
-                        ColumnLayout { Layout.fillWidth:true; RowLayout {Layout.fillWidth:true;Label {text:"Date";color:root.muted;Layout.fillWidth:true} GlassButton {text:"Pick…";Accessible.name:"Choose event date";onClicked:datePicker.openFor(dateField.text)}} GlassField { id:dateField; Accessible.name:"Date in year-month-day format"; Layout.fillWidth:true; placeholderText:"2026-10-28"; maximumLength:10; selectByMouse:true } }
-                        ColumnLayout { RowLayout {Label {text:"Time";color:root.muted} GlassButton {text:"Pick…";enabled:!allDay.checked;Accessible.name:"Choose start time";onClicked:timePicker.openFor(timeField.text)}} GlassField { id:timeField; Accessible.name:"Time in hours and minutes"; Layout.preferredWidth:100; enabled:!allDay.checked; maximumLength:5; selectByMouse:true } }
+                        Label {text:"Date"; color:root.muted}
+                        GlassField {
+                            id:dateField; Accessible.name:"Date in year-month-day format"
+                            Layout.fillWidth:true; Layout.minimumWidth:0
+                            placeholderText:"YYYY-MM-DD"; maximumLength:10; selectByMouse:true
+                            font.pixelSize:Theme.type.body
+                        }
+                        GlassButton {text:"Pick…"; Accessible.name:"Choose event date"; onClicked:datePicker.openFor(dateField.text)}
+                    }
+                    TimeRange {
+                        id: timeRange
+                        Layout.fillWidth: true
+                        visible: (!task.checked || scheduled.checked) && !allDay.checked
+                        ink: root.ink; muted: root.muted; accent: root.accentInk
+                        field: root.field; line: root.line
+                        onPick: function(ending) { timePicker.openFor(ending ? end : start, ending) }
                     }
                     RowLayout {
                         GlassCheck { id:allDay; visible:!task.checked||scheduled.checked; text:"All day" }
                         GlassCheck { id:task; text:"Task"; onClicked:{if(checked&&!editor.original)scheduled.checked=false;else if(!checked)scheduled.checked=true;} }
+                        Item {Layout.fillWidth:true}
+                        GlassButton {
+                            id: addBreakButton
+                            visible: timeRange.visible
+                            text: "+ Break"; Accessible.name: "Add break"
+                            enabled: !timeRange.error && breakEditor.canAdd
+                            onClicked: breakEditor.add()
+                        }
+                    }
+                    BreakEditor {
+                        id: breakEditor
+                        Layout.fillWidth: true
+                        visible: timeRange.visible && count > 0
+                        colors: root.uiColors
+                        startTime: timeRange.start; duration: timeRange.minutes
                     }
                     GlassCheck {id:scheduled;visible:task.checked;text:"Schedule in calendar";enabled:repeatBox.currentIndex===0;Accessible.name:"Schedule task with a date"}
                     Label {visible:task.checked&&!scheduled.checked;Layout.fillWidth:true;text:"Undated · stays in your task list. You can schedule it later.";color:root.muted;font.pixelSize:11;wrapMode:Text.Wrap}
@@ -533,6 +590,7 @@ Item {
                         Label {visible:repeatBox.currentIndex>0;text:"Checklist changes in this editor apply to the selected entry or series. Open a single occurrence for independent progress.";color:root.muted;font.pixelSize:10;Layout.fillWidth:true;wrapMode:Text.Wrap}
                     }
                     RowLayout {
+                        visible: task.checked && !scheduled.checked
                         Label { text:"Duration (minutes)"; color:root.muted }
                         GlassSpin { id:durationField; Accessible.name:"Duration in minutes"; from:5; to:1440; stepSize:5; editable:true; enabled:(task.checked&&!scheduled.checked)||!allDay.checked }
                     }
@@ -576,7 +634,12 @@ Item {
                     onClicked: {
                         var previous=editor.original||root.events.filter(function(e){return e.id===editor.eventId;})[0];
                         var undated=task.checked&&!scheduled.checked;
-                        var e=Object.assign({},previous||{},{id:editor.eventId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),title:titleField.text.trim(),date:undated?"":dateField.text,time:undated?"":timeField.text,minutes:durationField.value,allDay:undated?false:allDay.checked,task:task.checked,done:previous?previous.done:false,repeat:undated?"none":["none","daily","weekly","monthly","yearly"][repeatBox.currentIndex],until:!undated&&repeatBox.currentIndex>0?untilField.text:"",category:categoryBox.currentIndex,location:locationField.text,notes:notesField.text});
+                        if(!undated&&!allDay.checked&&timeRange.error){editor.validation=timeRange.error;return;}
+                        var e=Object.assign({},previous||{},{id:editor.eventId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),title:titleField.text.trim(),date:undated?"":dateField.text,time:undated?"":allDay.checked && timeRange.first<0?"00:00":timeRange.start,minutes:undated||allDay.checked?durationField.value:timeRange.minutes,allDay:undated?false:allDay.checked,task:task.checked,done:previous?previous.done:false,repeat:undated?"none":["none","daily","weekly","monthly","yearly"][repeatBox.currentIndex],until:!undated&&repeatBox.currentIndex>0?untilField.text:"",category:categoryBox.currentIndex,location:locationField.text,notes:notesField.text});
+                        editor.validation = breakEditor.writeTo(e)
+                        if (editor.validation) return
+                        if (editor.customColor) e.eventColor = editor.customColor
+                        else delete e.eventColor
                         if(e.repeat==="weekly")e.weekdays=editor.weeklyDays().slice();else delete e.weekdays;
                         if(e.repeat==="weekly"&&e.until&&Cal.valid(e)&&!Cal.unskippedNext(e,Cal.parse(e.date))){editor.validation="No selected weekdays fall within this date range.";return;}
                         if(undated){e.exceptions={};e.reminder=-1;}

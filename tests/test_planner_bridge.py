@@ -35,6 +35,16 @@ class TestBridge(unittest.TestCase):
    self.assertEqual(len(other.calendars),2)
    self.assertEqual(len(self.store.read()),2)
   finally:other.reload_timer.stop()
+ def test_custom_hex_colors(self):
+  b=self.bridge
+  self.assertFalse(b.configureCalendar('Office','#A5E229',True))
+  b.commit([event(calendar='Office'),event(id='b',calendar='Office',eventColor='#663399')])
+  b.selectDate('2026-10-28')
+  for rows in [b.dayItems,b.agendaItems,b.weekItems,b.results]:
+   self.assertEqual({row['id']:row['calendarColor'] for row in rows},{'a':'#a5e229','b':'#663399'})
+  for invalid in [None,'#fff','red','#AB0101FF','#12xz34',123]:
+   with self.assertRaises(ValueError):validate([event(eventColor=invalid)])
+  self.assertEqual(b.calendars[1]['color'],'#a5e229')
  def test_calendar_validation(self):
   b=self.bridge
   for name in ('', ' ', 'personal','a'*49,'Work\nHome'):
