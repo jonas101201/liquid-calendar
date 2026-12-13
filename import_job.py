@@ -5,7 +5,7 @@ import stat
 from pathlib import Path
 import threading
 from PySide6.QtCore import QObject,Signal
-from logic import validate
+from backup import backup_attachment_files, backup_entries
 from store import Store
 
 class ImportCancelled(Exception):pass
@@ -13,10 +13,9 @@ class ImportCancelled(Exception):pass
 class ImportJob(QObject):
     progress=Signal(int,str,bool)
     finished=Signal(object)
-    def __init__(self,path,database,backup_dir,decode_files,parent=None):
+    def __init__(self,path,database,backup_dir,parent=None):
         super().__init__(parent)
         self.path=Path(path);self.database=Path(database);self.backup_dir=Path(backup_dir)
-        self.decode_files=decode_files
         self.cancelled=threading.Event();self.lock=threading.Lock();self.sealed=False
         self.thread=threading.Thread(target=self.run,name='calendar-import',daemon=False)
     def start(self):self.thread.start()
@@ -46,10 +45,8 @@ class ImportJob(QObject):
                 self.progress.emit(min(45,int(len(data)*45/max(1,size))),'Reading backup',True)
         self.check();self.progress.emit(46,'Checking entries',True)
         document=json.loads(data)
-        if not isinstance(document,dict) or document.get('format')!='liquid-glass-calendar' or type(document.get('version')) is not int or document['version'] not in [1,2]:raise ValueError('Not a compatible JSON backup.')
-        entries=validate(document['events']);self.check()
-        if any(any(key in event for key in ['occurrenceOf','occurrenceDate','originHash']) for event in entries):raise ValueError('A backup must not contain pending series edit commands.')
-        files=self.decode_files(document,entries,self.check,lambda value:self.progress.emit(50+int(value*35),'Checking attached files',True))
+        entries=backup_entries(document);self.check()
+        files=backup_attachment_files(document,entries,self.check,lambda value:self.progress.emit(50+int(value*35),'Checking attached files',True))
         self.check();return entries,files
     def run(self):
         result={}

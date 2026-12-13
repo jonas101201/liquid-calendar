@@ -21,7 +21,7 @@ ScrollBar {
         opacity:bar.dragging?1:bar.hovered?.85:.55
         Behavior on opacity {enabled:bar.motionEnabled;NumberAnimation {duration:120}}
     }
-    background:Rectangle {radius:8;color:bar.light?"#14087f9c":"#127ceafa";visible:bar.size<1}
+    background:Rectangle {radius:8;color:Qt.rgba(bar.accent.r,bar.accent.g,bar.accent.b,.05);visible:bar.size<1}
     MouseArea {
         id:pointer
         anchors.fill:parent

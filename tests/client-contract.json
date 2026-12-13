@@ -1,0 +1,12 @@
+{
+  "maxEvents": 10000,
+  "search": [
+    ["Λόγος", "Λόγοσ", true],
+    ["Straße", "STRASSE", true],
+    ["STRAẞE", "strasse", true],
+    ["ﬃ", "ffi", true],
+    ["Ꭰ", "ꭰ", true],
+    ["tıtle", "title", false],
+    ["Müller", "muller", true]
+  ]
+}

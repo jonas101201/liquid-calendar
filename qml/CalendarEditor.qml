@@ -14,12 +14,32 @@ Item {
     clip: true
     readonly property bool compact: height < 620
     readonly property bool narrow: width < 480
-    readonly property color accentInk: light ? Qt.darker(accent,2.35) : Qt.lighter(accent,1.12)
+    readonly property color accentInk: accent.hslSaturation === 0 ? ink : light ? Qt.darker(accent,2.35) : Qt.lighter(accent,1.12)
     readonly property var uiColors:Theme.palette(light,accent)
     readonly property color panel:uiColors.panel
     readonly property color field:uiColors.field
     readonly property color danger: light ? "#ae204d" : "#ffabc6"
     property var events: []
+    readonly property var calendars: persistence ? persistence.calendars : []
+    readonly property var calendarMap: {
+        var map = Object.create(null)
+        calendars.forEach(function(c) { map[c.name] = c })
+        return map
+    }
+    // Never pass a filtered list to store(). Hidden entries must survive every edit.
+    readonly property var displayEvents: events.filter(function(e) {
+        var c = calendarMap[e.calendar || "Personal"]
+        return !c || c.shown
+    })
+    function entryColor(e) {
+        var c = calendarMap[e.calendar || "Personal"]
+        return c && (calendars.length > 1 || c.color !== persistence.calendarPalette[0]) ? c.color : colors[e.category]
+    }
+    function chooseCalendar(e) {
+        calendarBox.model = calendars.map(function(c) { return c.name })
+        var index = e ? calendarBox.model.indexOf(e.calendar || "Personal") : calendars.findIndex(function(c) { return c.shown })
+        calendarBox.currentIndex = Math.max(0, index)
+    }
     property date today: new Date()
     property date selected: new Date()
     onSelectedChanged: {
@@ -32,7 +52,7 @@ Item {
     property int kindFilter: 0
     readonly property bool searching: query.trim().length>0
     readonly property bool globalMode: searching || kindFilter>=2
-    readonly property var results: Cal.searchAll(events,query,categoryFilter,kindFilter,today)
+    readonly property var results: Cal.searchAll(displayEvents,query,categoryFilter,kindFilter,today)
     readonly property var suggestions: searching?Cal.dateSuggestions(query,today):[]
     property var deletedEntry: null
     readonly property bool modalOpen: editor.visible||transfer.visible||options.visible||filters.visible||dateJump.visible||deleteConfirm.visible||mergeDialog.visible
@@ -41,7 +61,7 @@ Item {
     readonly property real minimumOpacity: light ? 0.72 : 0.60
     readonly property real renderOpacity: Math.max(minimumOpacity,glassOpacity)
     property color accent: "#7ceafa"
-    readonly property var colors: [accent, "#6edfc2", "#ffbd83", "#f49ac4"]
+    readonly property var colors: accent.hslSaturation === 0 ? [ink, muted, ink, muted] : [accent, "#6edfc2", "#ffbd83", "#f49ac4"]
     readonly property var categories: ["Personal", "Work", "Important", "Leisure"]
     property bool light: false
     property bool editorOnly: true
@@ -53,8 +73,8 @@ Item {
     readonly property color line:uiColors.line
     readonly property date gridStart: Cal.monday(page)
     readonly property date weekStart: Cal.monday(selected)
-    readonly property var dayItems: Cal.instances(events, selected, 1, "", categoryFilter,kindFilter)
-    readonly property var agendaItems: Cal.instances(events, selected, 90, "", categoryFilter,kindFilter)
+    readonly property var dayItems: Cal.instances(displayEvents, selected, 1, "", categoryFilter,kindFilter)
+    readonly property var agendaItems: Cal.instances(displayEvents, selected, 90, "", categoryFilter,kindFilter)
     property var db: null
     property bool dataReady: false
 
@@ -97,6 +117,7 @@ Item {
     function openEvent(e, date) {
         if(persistence)persistence.discardAttachmentDrafts(JSON.stringify(editor.attachmentFiles));
         editor.attachmentFiles=JSON.parse(JSON.stringify(e&&e.attachments?e.attachments:[]));
+        chooseCalendar(e)
         editor.submitted=false;
         editor.selectedWeekdays=e&&e.weekdays?e.weekdays.slice():[];
         editor.checklist=JSON.parse(JSON.stringify(e&&e.checklist?e.checklist:[]));
@@ -112,7 +133,7 @@ Item {
         untilField.text=e?e.until:""; locationField.text=e?e.location:""; notesField.text=e?e.notes:"";
         categoryBox.currentIndex=e?e.category:0; editor.detailsExpanded=!!(e&&(e.category!==0||e.repeat!=="none"||e.location||e.notes||(e.reminder!==undefined&&e.reminder!==10&&e.reminder!==-1))); editor.validation=""; editor.open(); titleField.forceActiveFocus();
     }
-    function openDraft(event) {openEvent(event);editor.eventId="";editor.draftOriginal=null;}
+    function openDraft(event) {openEvent(event);chooseCalendar(null);editor.eventId="";editor.draftOriginal=null;}
     function templateSnapshot(){
         return JSON.stringify({id:"template-draft",title:titleField.text.trim(),date:dateField.text,time:timeField.text,minutes:durationField.value,allDay:allDay.checked,task:false,done:false,repeat:"none",until:"",category:categoryBox.currentIndex,location:locationField.text,notes:notesField.text,reminder:[-1,0,5,10,30,60,1440][reminderBox.currentIndex]});
     }
@@ -123,7 +144,7 @@ Item {
         catch(problem) {error=String(problem);}
     }
     function dateText(d, format) { return d.toLocaleDateString(Qt.locale("en_GB"),format); }
-    function dayCount(d) { return Cal.instances(events,d,1,"",categoryFilter,kindFilter).length; }
+    function dayCount(d) { return Cal.instances(displayEvents,d,1,"",categoryFilter,kindFilter).length; }
     Component.onCompleted: {
         if(persistence) {events=persistence.events;select(Cal.parse(persistence.selected));dataReady=true;return;}
         try {
@@ -160,7 +181,7 @@ Item {
         implicitHeight: Math.max(34, contentItem.implicitHeight+topPadding+bottomPadding)
         implicitWidth: Math.max(34, contentItem.implicitWidth+leftPadding+rightPadding)
         contentItem: Text { textFormat:Text.PlainText; clip:true; text:control.text; opacity:control.enabled?1:.5; color:control.tint; font.pixelSize:12; font.weight:Font.Medium; horizontalAlignment:Text.AlignHCenter; verticalAlignment:Text.AlignVCenter; elide:Text.ElideRight }
-        background:LiquidSurface {light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;radius:9;shadowStrength:0;highlight:control.hovered?1:0;glassOpacity:root.light?(control.hovered?.9:.6):(control.hovered?.45:.2);border.color:control.activeFocus||control.highlighted?root.accent:root.line}
+        background:LiquidSurface {light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;radius:9;highlight:control.hovered?1:0;glassOpacity:root.light?(control.hovered?.9:.6):(control.hovered?.45:.2);border.color:control.activeFocus||control.highlighted?root.accentInk:root.line}
     }
     component GlassField: GlassTextField { inkColor:root.ink; accentColor:root.accent; fieldColor:root.field; lineColor:root.line; mutedColor:root.muted }
     component GlassCheck: GlassCheckBox { inkColor:root.ink; accentColor:root.accent; fieldColor:root.field; lineColor:root.line }
@@ -194,11 +215,11 @@ Item {
             width:combo.width
             padding:4
             implicitHeight:Math.min(contentItem.implicitHeight+8,root.height-40)
-            background:LiquidSurface {light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;radius:16;glassOpacity:1;shadowStrength:.2}
+            background:LiquidSurface {light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;radius:16;glassOpacity:1}
             contentItem:ListView { clip:true; implicitHeight:contentHeight; model:combo.popup.visible?combo.delegateModel:null; currentIndex:combo.highlightedIndex; ScrollIndicator.vertical:ScrollIndicator {} }
         }
     }
-    readonly property var linkedGroups:Cal.groupIndex(root.events)
+    readonly property var linkedGroups:Cal.groupIndex(root.displayEvents)
     component EventCard: ContinuousSurface {
         id: card
         required property var entry
@@ -209,8 +230,8 @@ Item {
         color: root.light ? "#80ffffff" : "#16ffffff"
         border.color: card.group.id?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.5):root.line
         RowLayout {
-            anchors.fill:parent; anchors.margins:10; spacing:10
-            Rectangle { Layout.preferredWidth:3; Layout.fillHeight:true; radius:2; color:root.colors[card.entry.event.category] }
+            anchors.left:parent.left; anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; anchors.margins:10; spacing:10
+            Rectangle { Layout.preferredWidth:3; Layout.fillHeight:true; radius:2; color:root.entryColor(card.entry.event) }
             GlassCheck {objectName:"calendarEntryTaskToggle";visible:card.entry.event.task; checked:card.entry.event.done; onClicked:root.toggleTask(card.entry.event,card.entry.occurrenceDate||card.entry.date); Accessible.name:card.entry.event.repeat!=="none"&&card.entry.event.done?"Reopen completed series":"Task completed" }
             ColumnLayout {
                 id:cardDetails
@@ -224,7 +245,7 @@ Item {
         }
     }
 
-    LiquidSurface {id:calendarGlass;visible:!root.editorOnly;anchors.fill:parent;light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;glassOpacity:root.renderOpacity;radius:28}
+    LiquidSurface {id:calendarGlass;visible:!root.editorOnly;anchors.fill:parent;light:root.light;tint:root.accent;motionEnabled:root.motionEnabled;glassOpacity:root.renderOpacity;radius:8}
     ColumnLayout {
         id: calendarLayout
         visible:!root.editorOnly
@@ -311,14 +332,14 @@ Item {
                             readonly property date day:Cal.add(root.gridStart,weekRow.index*7+index)
                             readonly property bool chosen:Cal.key(day)===Cal.key(root.selected)
                             readonly property bool now:Cal.key(day)===Cal.key(root.today)
-                            readonly property var entries:Cal.instances(root.events,day,1,"",root.categoryFilter,root.kindFilter)
+                            readonly property var entries:Cal.instances(root.displayEvents,day,1,"",root.categoryFilter,root.kindFilter)
                             readonly property int count:entries.length
-                            readonly property color eventColor:count>0?root.colors[entries[0].event.category]:root.accent
+                            readonly property color eventColor:count>0?root.entryColor(entries[0].event):root.accent
                             Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:Math.max(24,Math.min(44,(root.height-400)/6))
                             radius:11
-                            color:chosen?Qt.rgba(root.accent.r,root.accent.g,root.accent.b,.38):count>0?Qt.rgba(eventColor.r,eventColor.g,eventColor.b,root.light?.20:.23):hover.hovered?(root.light?"#130e254e":"#14ffffff"):"transparent"
+                            color:chosen?Qt.rgba(root.accentInk.r,root.accentInk.g,root.accentInk.b,.25):count>0?Qt.rgba(eventColor.r,eventColor.g,eventColor.b,root.light?.20:.23):hover.hovered?(root.light?"#130e254e":"#14ffffff"):"transparent"
                             border.width:activeFocus||now||chosen||count>0?1:0
-                            border.color:activeFocus||now||chosen?root.accent:Qt.rgba(eventColor.r,eventColor.g,eventColor.b,.60)
+                            border.color:activeFocus||now||chosen?root.accentInk:Qt.rgba(eventColor.r,eventColor.g,eventColor.b,.60)
                             Label {
                                 anchors.centerIn:parent; anchors.verticalCenterOffset:-2; anchors.horizontalCenterOffset:root.compact&&cell.count>0?-3:0
                                 text:cell.day.getDate()
@@ -332,7 +353,7 @@ Item {
                                 anchors.top:parent.top; anchors.right:parent.right; anchors.margins:2
                                 width:root.compact?(cell.count>9?16:11):(cell.count>9?20:14); height:root.compact?11:14; radius:7
                                 color:cell.eventColor
-                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:"#111a2b"; font.pixelSize:root.compact?8:9; font.bold:true }
+                                Label { anchors.centerIn:parent; text:cell.count>9?"9+":cell.count; color:cell.eventColor.hslLightness<.5?"white":"#181818"; font.pixelSize:root.compact?8:9; font.bold:true }
                             }
                             Row {
                                 anchors.horizontalCenter:parent.horizontalCenter; anchors.bottom:parent.bottom; anchors.bottomMargin:4; spacing:3
@@ -341,7 +362,7 @@ Item {
                                     delegate:Rectangle {
                                         required property int index
                                         width:9; height:3; radius:2
-                                        color:root.colors[cell.entries[index].event.category]
+                                        color:root.entryColor(cell.entries[index].event)
                                     }
                                 }
                             }
@@ -399,7 +420,7 @@ Item {
             refreshSource:root.persistence;contextKey:root.mode+"|"+Cal.key(root.selected)+"|"+root.query+"|"+root.kindFilter+"|"+root.categoryFilter
             id:agenda
             Layout.fillWidth:true; Layout.fillHeight:true; Layout.minimumHeight:60; Layout.preferredHeight:root.compact?60:140; clip:true; spacing:7
-            model:root.globalMode?root.results:root.mode===2?root.agendaItems:root.mode===1?Cal.instances(root.events,root.weekStart,7,"",root.categoryFilter,root.kindFilter):root.dayItems
+            model:root.globalMode?root.results:root.mode===2?root.agendaItems:root.mode===1?Cal.instances(root.displayEvents,root.weekStart,7,"",root.categoryFilter,root.kindFilter):root.dayItems
             delegate:EventCard { required property var modelData; width:agenda.width; entry:modelData; showDate:root.globalMode||root.mode!==0 }
             ScrollBar.vertical:GlassScrollBar {light:root.light;accent:root.accentInk;motionEnabled:root.motionEnabled}
             Label { visible:agenda.count===0; anchors.centerIn:parent; width:Math.max(0,parent.width-20); text:root.globalMode?"No matching entries.\nTry a different search or filter.":"Room for your plans.\nStart with + Event."; color:root.muted; horizontalAlignment:Text.AlignHCenter; font.pixelSize:root.compact?11:13; lineHeight:1.3; wrapMode:Text.Wrap; textFormat:Text.PlainText }
@@ -413,7 +434,7 @@ Item {
         Rectangle { Layout.fillWidth:true; height:1; color:root.line }
         RowLayout {
             Label { Layout.fillWidth:true; Layout.minimumWidth:0; text:root.error?"Save error":root.dataReady?(root.narrow?"●  Saved locally":"●  Saved locally · no cloud"):"Loading calendar …"; color:root.error?root.danger:root.muted; font.pixelSize:10; elide:Text.ElideRight }
-            Label { text:root.events.length+(root.events.length===1?" entry":" entries"); color:root.muted; font.pixelSize:10 }
+            Label { text:root.displayEvents.length+(root.displayEvents.length===1?" entry":" entries"); color:root.muted; font.pixelSize:10 }
         }
     }
 
@@ -526,6 +547,22 @@ Item {
                 id:editorScroll; Layout.fillWidth:true; Layout.fillHeight:true; contentWidth:availableWidth; clip:true
                 ColumnLayout {
                     width:editorScroll.availableWidth; spacing:8
+                    RowLayout {
+                        visible: !!root.persistence && calendarBox.count > 1
+                        Layout.fillWidth: true
+                        Label { text: "Calendar"; color: root.muted }
+                        Rectangle {
+                            width: 10; height: 10; radius: 5
+                            color: root.calendarMap[calendarBox.currentText]?.color || root.muted
+                        }
+                        GlassCombo {
+                            id: calendarBox
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            Accessible.name: "Calendar"
+                        }
+                    }
+                    Label { text:"Visible when this calendar is enabled."; visible: root.calendarMap[calendarBox.currentText]?.shown === false; color:root.muted }
                     Label { text:"Title"; color:root.muted }
                     GlassField { id:titleField; Accessible.name:"Title"; Layout.fillWidth:true; maximumLength:400; placeholderText:"What are you planning?"; selectByMouse:true }
                     RowLayout {
@@ -669,6 +706,8 @@ Item {
         var previous=editor.draftOriginal||root.events.filter(function(e){return e.id===editor.eventId;})[0];
         var undated=task.checked&&!scheduled.checked;
         var e=Object.assign({},previous||{},{id:editor.eventId||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),title:titleField.text.trim(),date:undated?"":dateField.text,time:undated?"":timeField.text,minutes:durationField.value,allDay:undated?false:allDay.checked,task:task.checked,done:previous?previous.done:false,repeat:undated?"none":["none","daily","weekly","monthly","yearly"][repeatBox.currentIndex],until:!undated&&repeatBox.currentIndex>0?untilField.text:"",category:categoryBox.currentIndex,location:locationField.text,notes:notesField.text,reminder:undated?-1:[-1,0,5,10,30,60,1440][reminderBox.currentIndex]});
+        if (calendarBox.currentText && calendarBox.currentText !== "Personal") e.calendar = calendarBox.currentText
+        else delete e.calendar
         if(e.repeat==="weekly")e.weekdays=editor.weeklyDays().slice();else delete e.weekdays;
         if(e.repeat==="weekly"&&e.until&&Cal.valid(e)&&!Cal.unskippedNext(e,Cal.parse(e.date))){editor.validation="No selected weekdays fall within this date range.";return;}
         if(undated){e.exceptions={};e.reminder=-1;}

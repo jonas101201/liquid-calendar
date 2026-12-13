@@ -23,6 +23,19 @@ application=QCoreApplication.instance() or QCoreApplication([])
 def event(ident):
     value=new_event(dt.date(2026,11,2));value.update(id=ident,title='Import '+ident);return value
 
+def import_backup(test, bridge, path):
+    """Run the same import as the file dialog and wait for its result."""
+    test.assertTrue(bridge.startImport(path.as_uri()), bridge.error)
+    deadline=time.monotonic()+5
+    while bridge.importBusy and time.monotonic()<deadline:
+        application.processEvents()
+        time.sleep(.003)
+    if bridge.importBusy:
+        bridge.shutdown_imports()
+        application.processEvents()
+        test.fail('Timed out waiting for the backup import')
+
+
 class AsyncImportTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)

@@ -1,6 +1,10 @@
-# Publishing Liquid Calendar
+# Publishing Lyven Calendar
 
-## Current public beta
+## Current beta
+
+**Lyven Calendar 0.3.10** uses the existing application identifiers. A push to main with `[release]` in the commit message starts publication after the Tests workflow succeeds. The release workflow packages the tested commit, verifies checksums and publishes a prerelease. Do not pre-create the tag for this workflow.
+
+## Previous beta
 
 **Liquid Calendar 0.3.9.5** is the beta prerelease dated **9 November 2026**.
 

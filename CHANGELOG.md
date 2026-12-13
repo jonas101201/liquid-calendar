@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.10 — 2026-12-13
+
+- Renamed Liquid Calendar to Lyven Calendar and updated the logo, neutral themes and sidebar navigation. Existing installation and storage identifiers stay unchanged.
+- Added a mini month picker and unified Day, Month and Week control with drag and keyboard support.
+- Added multiple local calendars, per-calendar colors and visibility, and event and task assignment. Older entries appear in Personal.
+- Updated shared widget logic, JSON backup handling and regression coverage.
+
+## Earlier releases
+
 **0.3.6-beta.1** is the cumulative public release of the 0.3.x development work. Versions 0.3.0–0.3.5 below are unpublished historical snapshots. Patch numbers were assigned retrospectively on 28 October 2026, one per functional code patch after the initial 0.3.0 baseline. Source links identify the original implementation commits, which retain their original version strings. No commits or published tags were rewritten. Documentation-only commits are not numbered separately.
 
 ## 0.3.9.5 — 2026-11-09

@@ -1,8 +1,12 @@
 # Known issues and beta limitations
 
-Applies to **Liquid Calendar 0.3.9.5** (beta prerelease). Last updated: **2026-11-09**.
+Applies to **Lyven Calendar 0.3.10** (beta prerelease). Last updated: **2026-12-13**.
 
 This page distinguishes current limitations from issues fixed in earlier beta versions. It is not a guarantee that the beta is free of bugs.
+
+## 0.3.10 local calendars
+
+Visibility filters apply only in the desktop app. The widget, notifications, availability checks and exports include hidden calendars. JSON retains calendar names on entries. Empty calendars, colors and visibility require the SQLite backup. Only empty custom calendars can be removed.
 
 ## 0.3.9.4 feature limits and corrected interaction issues
 

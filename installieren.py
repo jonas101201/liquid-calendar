@@ -12,7 +12,7 @@ import venv
 from scripts.sync_widget_sources import check_shared
 
 SOURCE=Path(__file__).resolve().parent
-FILES=['import_job.py','desktop_portals.py','app.py','logic.py','store.py','launch.sh','README.md','VERSION','requirements.txt','LICENSE','NOTICE','THIRD_PARTY.md','CHANGELOG.md','KNOWN_ISSUES.md','ROADMAP.md','TESTING.md','CONTRIBUTING.md','PUBLISHING.md','RELEASE_NOTES.md','docs','qml','icons','companion-widget']
+FILES=['import_job.py','backup.py','desktop_portals.py','app.py','logic.py','store.py','launch.sh','README.md','VERSION','requirements.txt','LICENSE','NOTICE','THIRD_PARTY.md','CHANGELOG.md','KNOWN_ISSUES.md','ROADMAP.md','TESTING.md','CONTRIBUTING.md','PUBLISHING.md','RELEASE_NOTES.md','docs','qml','icons','companion-widget']
 
 def desktop_quote(value):
     # Desktop Entry Exec quoting is distinct from shell quoting.
@@ -57,11 +57,11 @@ def install(with_widget=False):
     if with_widget or widget.exists():
         shutil.copytree(SOURCE/'companion-widget',widget,dirs_exist_ok=True)
     applications.mkdir(parents=True,exist_ok=True)
-    entry.write_text('[Desktop Entry]\nType=Application\nName=Liquid Calendar Beta\nComment=Local calendar, tasks and reminders — '+version+'\nExec='+desktop_quote(target/'launch.sh')+'\nIcon='+str(target/'icons/calendar.svg')+'\nTerminal=false\nCategories=Office;Calendar;\nStartupNotify=true\n',encoding='utf-8')
+    entry.write_text('[Desktop Entry]\nType=Application\nName=Lyven Calendar Beta\nComment=Local calendar, tasks and reminders — '+version+'\nExec='+desktop_quote(target/'launch.sh')+'\nIcon='+str(target/'icons/calendar.svg')+'\nTerminal=false\nCategories=Office;Calendar;\nStartupNotify=true\n',encoding='utf-8')
     (environment/'.ready').write_text(version+'\n',encoding='utf-8')
-    print('Installed Liquid Calendar '+version+'. Search for Liquid Calendar Beta in the application menu.')
+    print('Installed Lyven Calendar '+version+'. Search for Lyven Calendar Beta in the application menu.')
     print('Your calendar database has not been opened or modified by this installer.')
-    if with_widget or widget.exists():print('Add Liquid Glass Calendar (Beta) in Plasma, or reload an existing widget when convenient. Use Connect in the app if prompted.')
+    if with_widget or widget.exists():print('Add Lyven Calendar (Beta) in Plasma, or reload an existing widget when convenient. Use Connect in the app if prompted.')
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

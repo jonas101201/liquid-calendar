@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch,Mock
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 from app import Bridge
+from test_async_import import import_backup
 from store import Store
 from logic import *
 from PySide6.QtCore import QCoreApplication
@@ -60,7 +61,7 @@ class WeeklyDays(unittest.TestCase):
    self.assertEqual(parent['weekdays'],[0,2,4]);self.assertNotIn('weekdays',child);self.assertTrue(occurs(parent,parse('2026-10-30')))
    self.b.undo();self.assertEqual(self.st.read(),[source])
  def test_backup_roundtrip(self):
-  source=weekly();self.put(source);path=pathlib.Path(self.temp.name)/'events.json';self.b.exportFile(path.as_uri(),'json');self.b.commit([]);self.b.importFile(path.as_uri());self.assertEqual(self.st.read(),[source])
+  source=weekly();self.put(source);path=pathlib.Path(self.temp.name)/'events.json';self.b.exportFile(path.as_uri(),'json');self.b.commit([]);import_backup(self, self.b, path);self.assertEqual(self.st.read(),[source])
  def test_reminder_only_selected_day(self):
   source=weekly();self.put(source)
   class Clock(dt.datetime):

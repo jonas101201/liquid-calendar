@@ -123,7 +123,7 @@ def luminance(color):
 for theme in ['dark','light']:
  b.setTheme(theme);settle(100)
  previous=None
- for accent in ['#7ceafa','#8cbcff','#72ebce','#c2adff','#ffa8cf']:
+ for accent in ['#f4f4f4','#7ceafa','#8cbcff','#72ebce','#c2adff','#ffa8cf']:
   b.setAppearance(accent,.60);settle(170)
   panel=expr('win.panel');ink=expr('win.ink');muted=expr('win.muted')
   assert panel!=previous;previous=panel
@@ -134,7 +134,7 @@ for theme in ['dark','light']:
    values=sorted([luminance(text),luminance(panel)])
    assert (values[1]+.05)/(values[0]+.05)>=4.5
 b.setAppearance('#7ceafa',.60);b.setTheme('dark');settle(180)
-print('All five accents recolor surfaces and popup glass in both themes with readable text contrast.')
+print('All six accents recolor surfaces and popup glass in both themes with readable text contrast.')
 # Closing during the enter transition must continue from the visible frame.
 expr('win.openQuick()');settle(25)
 before_opacity=expr('quickPopup.opacity');before_scale=expr('quickPopup.scale')
@@ -192,8 +192,23 @@ for motion in [True,False]:
  assert b.view=='month'
  QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,QPoint(end.x()+35,end.y()));settle(280);assert b.view=='week'
  QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,end);QTest.mouseMove(win,QPoint(start.x()-35,start.y()));settle(30)
- assert expr('calendarModeHighlight.x===calendarModeSwitch.firstX')
+ assert expr('calendarModePointer.previewIndex===1')
  QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,QPoint(start.x()-35,start.y()));settle(280);assert b.view=='month'
+ day=calendar_point('calendarDayButton')
+ QTest.mouseClick(win,Qt.LeftButton,Qt.NoModifier,day);settle(280)
+ assert b.view=='today' and expr('calendarDayButton.primary && calendarModeHighlight.x===calendarModeSwitch.firstX')
+ QTest.keyClick(win,Qt.Key_Right);settle(280);assert b.view=='month'
+ QTest.keyClick(win,Qt.Key_Left);settle(280);assert b.view=='today'
+ QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,day)
+ QTest.mouseMove(win,start);settle(30)
+ assert b.view=='today' and expr('calendarMonthButton.primary')
+ QTest.mouseMove(win,end);settle(30)
+ QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,end);settle(280)
+ assert b.view=='week' and expr('calendarWeekButton.primary')
+ QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,end)
+ QTest.mouseMove(win,QPoint(day.x()-50,day.y()));settle(30)
+ assert expr('calendarModeHighlight.x===calendarModeSwitch.firstX')
+ QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,day);settle(280);assert b.view=='today'
  QTest.mouseClick(win,Qt.LeftButton,Qt.NoModifier,end);settle(280);assert b.view=='week'
  expr('calendarMonthButton.forceActiveFocus()');QTest.keyClick(win,Qt.Key_Space);settle(280);assert b.view=='month'
  QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,start);QTest.mouseMove(win,end);settle(30)
@@ -201,7 +216,7 @@ for motion in [True,False]:
  assert expr('!calendarModePointer.dragging') and b.view=='tasks'
  QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,end)
 b.setAnimations(True);b.setView('month');settle(280)
-print('Held Month/Week pill drag, bounds, click, keyboard and cancellation passed with and without motion.')
+print('Held Day/Month/Week pill drag, bounds, click, keyboard and cancellation passed with and without motion.')
 # Sample real animation frames, then interrupt them with reduced motion.
 b.setAnimations(True);b.setView('today');settle(320)
 b.setView('tasks');settle(60)
@@ -375,7 +390,7 @@ assert st.read()[0]['groupId']==st.read()[1]['groupId']
 # Both cards remain visible and carry an identifiable link; unlink includes a draft.
 b.setView('week');b.selectDate(a['date']);settle(240)
 assert expr('!!linkedGroups[planner.events[0].groupId]')
-assert expr('linkConnections.visible && linkConnections.records.length===2')
+assert expr('weekView.linkConnections.visible && weekView.linkConnections.records.length===2')
 QQuickWindow.grabWindow(win).save('/tmp/liquid-calendar-linked-week.png')
 linked_snapshot=next(e for e in st.read() if e['id']==a['id'])
 b.edit(a['id'],a['date'],True);settle(180)
@@ -420,45 +435,45 @@ print('Unsaved merge preview/commit/Cancel, edited-date candidates and invalid d
 dense=[e('parallel-'+str(n),title='Parallel event '+str(n)) for n in range(5)]
 dense.extend([e('short-a',time='11:00',minutes=5),e('short-b',time='11:05',minutes=5)])
 b.commit(dense);b.selectDate(a['date']);b.setView('week');win.setWidth(980);win.setHeight(680);settle()
-assert expr('timeline.contentWidth>timeline.width')
-assert expr('timeline.contentX>0 && timeline.contentX<=timeline.gutter+2.5*timeline.columnWidth && timeline.contentX+timeline.width>=timeline.gutter+2.5*timeline.columnWidth')
-expr('timeline.contentX=300');settle()
-assert expr('weekHeader.x===timeline.gutter-timeline.contentX')
-assert expr('timeAxis.parent===timeline && timeAxis.x===0 && timeAxis.width===timeline.gutter')
-assert expr('timeAxis.mapToItem(win.contentItem,0,0).x===timeline.mapToItem(win.contentItem,0,0).x')
-expr('timeline.contentX=timeline.gutter+2*timeline.columnWidth;timeline.contentY=8*timeline.hourHeight');settle()
+assert expr('weekView.timeline.contentWidth>weekView.timeline.width')
+assert expr('weekView.timeline.contentX>0 && weekView.timeline.contentX<=weekView.timeline.gutter+2.5*weekView.timeline.columnWidth && weekView.timeline.contentX+weekView.timeline.width>=weekView.timeline.gutter+2.5*weekView.timeline.columnWidth')
+expr('weekView.timeline.contentX=300');settle()
+assert expr('weekView.weekHeader.x===weekView.timeline.gutter-weekView.timeline.contentX')
+assert expr('weekView.timeAxis.parent===weekView.timeline && weekView.timeAxis.x===0 && weekView.timeAxis.width===weekView.timeline.gutter')
+assert expr('weekView.timeAxis.mapToItem(win.contentItem,0,0).x===weekView.timeline.mapToItem(win.contentItem,0,0).x')
+expr('weekView.timeline.contentX=weekView.timeline.gutter+2*weekView.timeline.columnWidth;weekView.timeline.contentY=8*weekView.timeline.hourHeight');settle()
 QQuickWindow.grabWindow(win).save('/tmp/liquid-calendar-overlap-preview.png')
 # Pressing the track and dragging must update the view before mouse release.
 def scrollbar_point(name,x,y):
  return QPoint(round(expr(f'{name}.mapToItem(win.contentItem,{name}.width*{x},{name}.height*{y}).x')),round(expr(f'{name}.mapToItem(win.contentItem,{name}.width*{x},{name}.height*{y}).y')))
-expr('timeline.contentX=0;timeline.contentY=0');settle()
-point=scrollbar_point('weekHorizontalScroll',.8,.5)
+expr('weekView.timeline.contentX=0;weekView.timeline.contentY=0');settle()
+point=scrollbar_point('weekView.weekHorizontalScroll',.8,.5)
 QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,point);settle(30)
-assert expr('weekHorizontalScroll.dragging && timeline.contentX>0')
-pressed_x=expr('timeline.contentX')
-QTest.mouseMove(win,scrollbar_point('weekHorizontalScroll',.25,.5));settle(30)
-assert expr('weekHorizontalScroll.dragging') and expr('timeline.contentX')<pressed_x
-QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,scrollbar_point('weekHorizontalScroll',.25,.5));settle(20)
-assert expr('!weekHorizontalScroll.dragging')
-point=scrollbar_point('weekVerticalScroll',.5,.8)
+assert expr('weekView.weekHorizontalScroll.dragging && weekView.timeline.contentX>0')
+pressed_x=expr('weekView.timeline.contentX')
+QTest.mouseMove(win,scrollbar_point('weekView.weekHorizontalScroll',.25,.5));settle(30)
+assert expr('weekView.weekHorizontalScroll.dragging') and expr('weekView.timeline.contentX')<pressed_x
+QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,scrollbar_point('weekView.weekHorizontalScroll',.25,.5));settle(20)
+assert expr('!weekView.weekHorizontalScroll.dragging')
+point=scrollbar_point('weekView.weekVerticalScroll',.5,.8)
 QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,point);settle(30)
-assert expr('weekVerticalScroll.dragging && timeline.contentY>0')
-pressed_y=expr('timeline.contentY')
-QTest.mouseMove(win,scrollbar_point('weekVerticalScroll',.5,.25));settle(30)
-assert expr('weekVerticalScroll.dragging') and expr('timeline.contentY')<pressed_y
-QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,scrollbar_point('weekVerticalScroll',.5,.25));settle(20)
-assert expr('!weekVerticalScroll.dragging')
+assert expr('weekView.weekVerticalScroll.dragging && weekView.timeline.contentY>0')
+pressed_y=expr('weekView.timeline.contentY')
+QTest.mouseMove(win,scrollbar_point('weekView.weekVerticalScroll',.5,.25));settle(30)
+assert expr('weekView.weekVerticalScroll.dragging') and expr('weekView.timeline.contentY')<pressed_y
+QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,scrollbar_point('weekView.weekVerticalScroll',.5,.25));settle(20)
+assert expr('!weekView.weekVerticalScroll.dragging')
 # Keep thumb offset when it is grabbed, rather than jumping its centre to the pointer.
-expr('timeline.contentX=0');settle(20)
-point=QPoint(round(expr('weekHorizontalScroll.mapToItem(win.contentItem,weekHorizontalScroll.leftPadding+8,weekHorizontalScroll.height/2).x')),round(expr('weekHorizontalScroll.mapToItem(win.contentItem,0,weekHorizontalScroll.height/2).y')))
+expr('weekView.timeline.contentX=0');settle(20)
+point=QPoint(round(expr('weekView.weekHorizontalScroll.mapToItem(win.contentItem,weekView.weekHorizontalScroll.leftPadding+8,weekView.weekHorizontalScroll.height/2).x')),round(expr('weekView.weekHorizontalScroll.mapToItem(win.contentItem,0,weekView.weekHorizontalScroll.height/2).y')))
 QTest.mousePress(win,Qt.LeftButton,Qt.NoModifier,point);settle(20)
-assert expr('weekHorizontalScroll.dragging && timeline.contentX===0')
+assert expr('weekView.weekHorizontalScroll.dragging && weekView.timeline.contentX===0')
 QTest.mouseMove(win,QPoint(point.x()+45,point.y()));settle(20)
-assert expr('timeline.contentX>0')
+assert expr('weekView.timeline.contentX>0')
 QTest.mouseRelease(win,Qt.LeftButton,Qt.NoModifier,QPoint(point.x()+45,point.y()));settle(20)
 QTest.keyClick(win,Qt.Key_End);settle(20)
-assert expr('Math.abs(timeline.contentX-(timeline.contentWidth-timeline.width))<2')
-QTest.keyClick(win,Qt.Key_Home);settle(20);assert expr('timeline.contentX===0')
+assert expr('Math.abs(weekView.timeline.contentX-(weekView.timeline.contentWidth-weekView.timeline.width))<2')
+QTest.keyClick(win,Qt.Key_Home);settle(20);assert expr('weekView.timeline.contentX===0')
 print('Calendar scrollbars move on track press and held drag; thumb offset and keyboard endpoints passed.')
 print('Merge dialog preview/save/Undo and dense week layout with aligned scrolling passed.')
 # Reproduce screenshot: a selected recurring occurrence must expose Merge.
@@ -522,4 +537,27 @@ b.navigate(1);settle();assert b.selected=='9999-12-31'
 b.selectDate('1000-01-01');b.navigate(-1);settle();assert b.selected=='1000-01-01'
 assert expr('editorSurface.review("Cal.key(root.selected)")')=='1000-01-01'
 print('Date endpoints render without QML errors; week navigation stays in range.')
+b.setView('month');b.selectDate(today.isoformat());b.commit([e('existing')]);settle()
+expr('calendarManager.clicked()');settle()
+assert expr('calendarPopup.visible')
+expr('calendarName.text="Work";calendarPopup.add()');settle()
+assert len(b.calendars)==2 and not expr('calendarPopup.message')
+expr('calendarPopup.close()');settle()
+b.edit('existing',today.isoformat(),False);settle()
+expr('editorSurface.review("calendarBox.currentIndex=1; saveButton.clicked()")');settle()
+assert st.read()[0]['calendar']=='Work'
+expr('calendarManager.clicked()');settle()
+expr('calendarList.itemAtIndex(1).children[0].clicked()');settle()
+expr('calendarPopup.close()')
+settle()
+assert not b.dayItems and not b.weekItems and not b.agendaItems and not b.results
+assert expr('editorSurface.displayEvents.length===0 && editorSurface.events.length===1')
+expr('editorSurface.openEvent(null)');settle()
+expr('editorSurface.review('+json.dumps('titleField.text="Personal entry";saveButton.clicked()')+')');settle()
+assert len(st.read())==2 and len(b.dayItems)==1 and len(b.results)==1
+assert b.removeCalendar('Work')
+assert not b.configureCalendar('Work',b.calendarPalette[2],True)
+assert len(b.dayItems)==2 and len(b.weekItems)==2
+assert next(r for r in b.dayItems if r['id']=='existing')['calendarColor']==b.calendarPalette[2]
+print('Calendar creation, assignment, filtering and preservation during edits passed.')
 win.close();engine.deleteLater();settle();assert not logs,logs

@@ -10,6 +10,7 @@ import json
 import unicodedata
 import uuid
 
+MAX_EVENTS = 10_000
 MAX_ATTACHMENT_BYTES=10*1024*1024
 MAX_ATTACHMENT_TOTAL=100*1024*1024
 
@@ -46,14 +47,19 @@ def fingerprint(value):
 def is_undated(e):
     return e.get("task") is True and e.get("date")=="" and e.get("time")==""
 
+def validate_calendar(name):
+    if not isinstance(name,str) or not 1<=len(name)<=48 or name.strip()!=name or not name.isprintable():
+        raise ValueError("Enter a calendar name of 1–48 printable characters.")
+
 def validate(events):
-    if not isinstance(events,list) or len(events)>10000:
+    if not isinstance(events,list) or len(events)>MAX_EVENTS:
         raise ValueError("The calendar file contains too many or invalid entries.")
     ids=set()
     for e in events:
         if not isinstance(e,dict):raise ValueError("Invalid entry.")
         if not isinstance(e.get('id'),str) or not e['id'] or len(e['id'])>150 or e['id'] in ids:raise ValueError("Invalid or duplicate event ID.")
         ids.add(e['id'])
+        if 'calendar' in e:validate_calendar(e['calendar'])
         if 'groupId' in e and (not isinstance(e['groupId'],str) or not 1<=len(e['groupId'])<=150):raise ValueError('Invalid event group.')
         if not isinstance(e.get('title'),str) or not e['title'].strip() or len(e['title'])>200:raise ValueError("Enter a title of up to 200 characters.")
         undated=is_undated(e)
@@ -319,7 +325,7 @@ def slot_available(events,day,minutes,minute,exclude_id='',exclude_date=''):
 
 def escape_ics(s):return str(s).replace('\\','\\\\').replace('\n','\\n').replace(';','\\;').replace(',','\\,').replace('\r','')
 def export_ics(events):
-    lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Liquid Calendar//EN','CALSCALE:GREGORIAN']
+    lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lyven Calendar//EN','CALSCALE:GREGORIAN']
     for e in events:
         if e['task']:continue
         try:

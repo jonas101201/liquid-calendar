@@ -1,19 +1,18 @@
-# Liquid Calendar 0.3.9.5
+# Lyven Calendar 0.3.10
 
-Beta bug-fix prerelease · **9 November 2026** · [Downloads](https://github.com/jonas101201/liquid-calendar/releases/tag/v0.3.9.5).
+Liquid Calendar is now **Lyven Calendar**. It’s been quiet since the November update because I’ve been working on the redesign and the new identity together. That meant revisiting everything from the app icon to how you switch views, find a date and manage your calendars. Thanks for your patience while I put those pieces together.
 
-## Fixed
+## What’s new
 
-- Native reminders titled `--help` or beginning with `-` are delivered as text instead of being interpreted as command options.
-- Slow native notification delivery no longer blocks the calendar interface. Delivery runs asynchronously, one attempt at a time, with an eight-second timeout.
-- A reminder is marked delivered only after a successful process exit. Failed starts, nonzero exits and timeouts remain retryable without duplicate pending attempts. Pausing reminders discards the native queue; quitting stops child processes.
+- **Multiple local calendars.** Open **My calendars** in the sidebar to create a calendar and choose its color. Use the checkmarks to show or hide calendars, and the Calendar field to move events or tasks between them.
+- **A simpler sidebar.** Pick a date in the mini calendar, switch views using the labeled icons, and find Commands and Settings together at the bottom.
+- **One view switcher.** Click, drag or use the arrow keys to switch between Day, Month and Week. The selection follows your pointer and respects reduced motion.
+- **A new look.** Light and dark themes use neutral surfaces, a clearer selection and a new Lyven logo.
 
-The two reminder defects documented in 0.3.9.4 are now marked fixed in [Known Issues](KNOWN_ISSUES.md). Flatpak keeps its asynchronous portal backend. All 0.3.9.4 task files and calendar polish features are retained.
+## Updating
 
-## Validation and scope
+Existing entries appear in **Personal**. Updating the same installation keeps the existing data location and app identifiers. Back up your calendar before upgrading and restart the app and widget afterward.
 
-218 Python tests, nine JavaScript suites and isolated real Qt interactions cover the change and existing calendar, attachments, import/cancellation and widget behavior. Real child processes verify timeout, queue, retry/cancellation and event-loop responsiveness. Hosted checks are associated with the release source commit. See [the audit](docs/BUG_AUDIT_0.3.9.5.md).
+This is a **beta** for Linux. Choose the source ZIP or TAR.GZ for native installation, or the separate x86_64 Flatpak bundle. The Flatpak uses separate storage. Use a JSON backup to move your entries between installations.
 
-Fedora/KDE Plasma is the target. Real notification-daemon acceptance, interactive host file pickers/viewers, login/autostart prompts, live Plasma reload and fresh-account installation are not established by isolated checks. Reminders require the app to remain running. Existing published tags/downloads remain unchanged.
-
-Source ZIP/TAR archives and a separate x86_64 Flatpak bundle are supplied with SHA256SUMS and a Flatpak build receipt. The Flatpak is a GitHub beta bundle, not a Flathub listing.
+Calendar visibility is local to the desktop app. Hidden entries still reserve time, send reminders and appear in exports and the Plasma widget. There is no account or cloud sync.

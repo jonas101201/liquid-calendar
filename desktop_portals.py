@@ -19,7 +19,7 @@ class BackgroundRequest(QObject):
             self.finish(False,False,'Could not listen for background permission.');return
         self.timer.start(120000)
         message=QDBusMessage.createMethodCall(SERVICE,PATH,'org.freedesktop.portal.Background','RequestBackground')
-        message.setArguments(['',{'handle_token':self.token,'reason':'Start Liquid Calendar at login and deliver calendar reminders.','autostart':self.enabled}])
+        message.setArguments(['',{'handle_token':self.token,'reason':'Start Lyven Calendar at login and deliver calendar reminders.','autostart':self.enabled}])
         watcher=QDBusPendingCallWatcher(self.bus.asyncCall(message,8000),self)
         def complete():
             reply=watcher.reply()

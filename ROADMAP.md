@@ -1,4 +1,4 @@
-# Liquid Calendar Roadmap
+# Lyven Calendar Roadmap
 
 This roadmap outlines ten beta milestones, from **0.1.0** through **0.10.0**, followed by release candidates and the first stable release.
 
@@ -23,7 +23,7 @@ English remains the primary interface language. The language milestone introduce
 
 ## Bug-fix releases and version naming
 
-The current public release is **0.3.9.5** (beta prerelease), including corrected event merging, nested-card presentation and separate Flatpak packaging after the third feature milestone. The next milestone is **0.4.0**, with configurable planning hours, breaks and task splitting. See the [release record](docs/RELEASE_0.3.6.md).
+The current beta is **0.3.10**, introducing the Lyven rebrand, revised navigation and multiple local calendars. The next milestone is **0.4.0**, with configurable planning hours, breaks and task splitting. See the [release record](docs/RELEASE_0.3.6.md).
 
 Each beta milestone can receive bug-fix releases as needed. These do not count as additional milestones in the ten-beta roadmap.
 

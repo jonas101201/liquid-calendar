@@ -6,6 +6,24 @@ TODAY=dt.date(2026,10,28)
 def entry(ident,date,**kw):
  e=dict(id=ident,title='Meeting',date=date,time='10:00',minutes=30,allDay=False,task=False,done=False,repeat='none',until='',category=1,location='Büro 東京',notes='Préparation العربية',reminder=10);e.update(kw);return e
 class English(unittest.TestCase):
+ def test_shared_unicode_search(self):
+  contract=json.loads(pathlib.Path(__file__).with_name('client-contract.json').read_text(encoding='utf-8'))
+  for title, query, expected in contract['search']:
+   with self.subTest(title=title, query=query):
+    event=entry('a',TODAY.isoformat(),title=title,location='',notes='')
+    self.assertEqual(bool(search([event],query,TODAY)),expected)
+ def test_shared_calendar_limit_after_concurrent_add(self):
+  contract=json.loads(pathlib.Path(__file__).with_name('client-contract.json').read_text(encoding='utf-8'))
+  date=TODAY.isoformat()
+  base=[entry(str(i),date) for i in range(contract['maxEvents']-1)]
+  with tempfile.TemporaryDirectory() as folder:
+   store=Store(pathlib.Path(folder)/'calendar.sqlite')
+   store.merge(base,[])
+   _, full=store.merge(base+[entry('first',date)],base)
+   self.assertEqual(len(full),contract['maxEvents'])
+   with self.assertRaisesRegex(ValueError,'too many'):
+    store.merge(base+[entry('second',date)],base)
+   self.assertEqual(store.read(),full)
  def test_day_month_names(self):
   self.assertEqual(WEEKDAYS[0],'Monday');self.assertEqual(MONTHS[9],'October');self.assertEqual(CATEGORIES,['Personal','Work','Important','Leisure'])
  def test_english_hints(self):

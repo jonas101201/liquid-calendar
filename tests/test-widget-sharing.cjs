@@ -10,3 +10,10 @@ assert.equal(c.valid({...a,reminder:'10'}),false);assert.equal(c.valid({...a,exc
 assert.throws(()=>c.restore(c.backup([{...a,occurrenceOf:'x'}])));
 assert.equal(c.restore(c.backup([{...a,id:'__proto__'}])).length,1);assert.equal(c.mergeEvents([],[{...a,id:'__proto__'}],[]).length,1);
 console.log('Gemeinsame Speicherung, Konflikte, Serienausnahmen, Gruppenlöschung und Importvalidierung geprüft.');
+
+const {maxEvents} = require('./client-contract.json');
+const nearlyFull = Array.from({length:maxEvents - 1}, (_, index) => ({...a, id:'event-' + index}));
+const full = c.mergeEvents(nearlyFull, [...nearlyFull, a], nearlyFull);
+assert.equal(full.length, maxEvents);
+assert.throws(() => c.mergeEvents(nearlyFull, [...nearlyFull, b], full), /10,000/);
+assert.equal(c.mergeEvents(full, [...full.slice(1), b], full).length, maxEvents);

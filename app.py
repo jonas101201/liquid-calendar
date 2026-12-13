@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Liquid Calendar: a local desktop planner for the existing Plasma calendar."""
+"""Lyven Calendar: a local desktop planner for the existing Plasma calendar."""
 from __future__ import annotations
 import argparse
 from collections import deque
-import base64
 import copy
 import datetime as dt
 import json
@@ -16,6 +15,7 @@ import stat
 import tempfile
 
 from PySide6.QtCore import QObject,Signal,Slot,Property,QTimer,QUrl,QLocale,QSaveFile,QIODevice,QCoreApplication,QEvent,QStandardPaths,QProcess
+from backup import backup_document
 from import_job import ImportJob
 from PySide6.QtGui import QIcon,QDesktopServices
 from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
@@ -31,7 +31,7 @@ from logic import (
     fingerprint,
     free_slots,
     instances,
-    merge_events,
+    merge_events, validate_calendar,
     occurrence_draft,
     occurs,
     parse,
@@ -76,7 +76,7 @@ class NativeNotifications(QObject):
         process.errorOccurred.connect(lambda error:self._complete(process,False,process.errorString()) if error==QProcess.FailedToStart else None)
         timer.timeout.connect(lambda:self._timeout(process))
         timer.start(self.timeout_ms)
-        process.start('notify-send',['--app-name=Liquid Calendar','--icon='+str(BASE/'icons/calendar.svg'),'--',title,body])
+        process.start('notify-send',['--app-name=Lyven Calendar','--icon='+str(BASE/'icons/calendar.svg'),'--',title,body])
     def _timeout(self,process):
         if self.active is None or self.active[1] is not process:return
         process.kill();self._complete(process,False,'Notification delivery timed out.')
@@ -215,6 +215,75 @@ class Bridge(QObject):
         except Exception as e:self.fail(e)
     @Property('QVariantList',notify=changed)
     def events(self):return copy.deepcopy(self._events)
+    # Keep full event snapshots for edits, reminders, backups and availability.
+    # Older events implicitly belong to Personal. Imported names recreate their calendars.
+    calendarColors = ['#929292','#508ede','#32a681','#da8b35','#db6060','#349eb6']
+
+    @Property('QVariantList',constant=True)
+    def calendarPalette(self):return self.calendarColors
+
+    @Property('QVariantList',notify=changed)
+    def calendars(self):
+        saved = self._settings.get('calendars',{})
+        names = dict.fromkeys(['Personal',*saved],0)
+        for event in self._events:
+            name = event.get('calendar','Personal')
+            names[name] = names.get(name,0)+1
+        rows = []
+        for i,(name,count) in enumerate(names.items()):
+            prefs = saved.get(name,{})
+            rows.append(dict(name=name,count=count,shown=prefs.get('shown',True),
+                             color=prefs.get('color',self.calendarColors[i%len(self.calendarColors)])))
+        return rows
+
+    def save_calendars(self,rows):
+        prefs = {row['name']:dict(color=row['color'],shown=row['shown']) for row in rows}
+        settings = dict(self._settings,calendars=prefs)
+        self.store.set_settings(settings)
+        self._settings = settings
+        self.refresh()
+
+    @Slot(str,str,bool,result=str)
+    def configureCalendar(self,name,color,shown):
+        try:
+            name = name.strip()
+            validate_calendar(name)
+            if color not in self.calendarColors:raise ValueError('Choose a calendar color.')
+            rows = self.calendars
+            for row in rows:
+                if row['name']==name:
+                    row.update(color=color,shown=shown)
+                    break
+                if row['name'].casefold()==name.casefold():
+                    raise ValueError('This calendar name is already in use.')
+            else:
+                rows.append(dict(name=name,color=color,shown=shown))
+            self.save_calendars(rows)
+            return ''
+        except Exception as exc:return str(exc)
+
+    @Slot(str,result=str)
+    def removeCalendar(self,name):
+        try:
+            rows = self.calendars
+            if name=='Personal' or any(row['name']==name and row['count'] for row in rows):
+                return 'Move all entries to another calendar first.'
+            self.save_calendars([row for row in rows if row['name']!=name])
+            return ''
+        except Exception as exc:return str(exc)
+
+    def visible_events(self):
+        hidden = {name for name,prefs in self._settings.get('calendars',{}).items() if not prefs['shown']}
+        if not hidden:return self._events
+        return [e for e in self._events if e.get('calendar','Personal') not in hidden]
+
+    def calendar_rows(self,rows):
+        colors = {row['name']:row['color'] for row in self.calendars}
+        if len(colors)>1 or colors['Personal']!=self.calendarColors[0]:
+            for row in rows:
+                row['calendarColor'] = colors[row['event'].get('calendar','Personal')]
+        return rows
+
     @Property(str,notify=errorChanged)
     def error(self):return self._error
     @Property(str,notify=noticeChanged)
@@ -254,7 +323,7 @@ class Bridge(QObject):
     @Property('QVariantList',notify=changed)
     def projects(self):
         counts={}
-        for e in self._events:
+        for e in self.visible_events():
             name=e.get('project','')
             if not e['task'] or not name:continue
             count=counts.setdefault(name,dict(name=name,total=0,done=0))
@@ -291,7 +360,7 @@ class Bridge(QObject):
         if days in [7,14,30]:self._agenda_days=days;self.refresh()
     @Property('QVariantList',notify=changed)
     def agendaItems(self):
-        return [v for v in instances(self._events,self._selected,self._agenda_days,'all',self._category) if not(v['task'] and v['done'])]
+        return self.calendar_rows([v for v in instances(self.visible_events(),self._selected,self._agenda_days,'all',self._category) if not(v['task'] and v['done'])])
     @Property('QVariantList',notify=changed)
     def dateHints(self):return date_hints(self._query,dt.date.today())
     @Property(bool,notify=changed)
@@ -305,13 +374,13 @@ class Bridge(QObject):
             self.refresh()
         except Exception as e:self.fail(e)
     @Property(str,notify=appearanceChanged)
-    def accentColor(self):return self._settings.get('accent','#7ceafa')
+    def accentColor(self):return self._settings.get('accent','#f4f4f4')
     @Property(float,notify=appearanceChanged)
     def glassOpacity(self):return float(self._settings.get('glassOpacity',.60))
     @Slot(str,float)
     def setAppearance(self,accent,opacity):
         try:
-            if accent not in ['#7ceafa','#8cbcff','#72ebce','#c2adff','#ffa8cf'] or not .60<=opacity<=.96:
+            if accent not in ['#f4f4f4','#7ceafa','#8cbcff','#72ebce','#c2adff','#ffa8cf'] or not .60<=opacity<=.96:
                 raise ValueError('Choose a supported accent and opacity between 60% and 96%.')
             settings=dict(self._settings,accent=accent,glassOpacity=opacity)
             if settings==self._settings:return
@@ -334,7 +403,7 @@ class Bridge(QObject):
             path=self.autostart_path()
             if enabled:
                 path.parent.mkdir(parents=True,exist_ok=True)
-                path.write_text('[Desktop Entry]\nType=Application\nName=Liquid Calendar\nExec="'+str(BASE/'launch.sh')+'" --background\nIcon='+str(BASE/'icons/calendar.svg')+'\nTerminal=false\n',encoding='utf-8')
+                path.write_text('[Desktop Entry]\nType=Application\nName=Lyven Calendar\nExec="'+str(BASE/'launch.sh')+'" --background\nIcon='+str(BASE/'icons/calendar.svg')+'\nTerminal=false\n',encoding='utf-8')
             else:path.unlink(missing_ok=True)
             self.refresh()
         except Exception as e:self.fail(e)
@@ -352,23 +421,23 @@ class Bridge(QObject):
     @Property('QVariantList',notify=changed)
     def weekItems(self):
         start=self._selected-dt.timedelta(days=self._selected.weekday())
-        result=[v for v in instances(self._events,start,7,self._kind,self._category) if not(v['task'] and v['done'])]
+        result=[v for v in instances(self.visible_events(),start,7,self._kind,self._category) if not(v['task'] and v['done'])]
         for v in result:v['dayIndex']=(parse(v['date'])-start).days
-        return result
+        return self.calendar_rows(result)
     @Property('QVariantList',notify=changed)
-    def dayItems(self):return instances(self._events,self._selected,1,self._kind,self._category)
+    def dayItems(self):return self.calendar_rows(instances(self.visible_events(),self._selected,1,self._kind,self._category))
     @Property('QVariantList',notify=changed)
-    def tasks(self):return search(self._events,'',self._selected,'open',self._category)
+    def tasks(self):return self.calendar_rows(search(self.visible_events(),'',self._selected,'open',self._category))
     @Property('QVariantList',notify=changed)
     def results(self):
-        rows=search(self._events,self._query,dt.date.today(),self._kind,self._category)
+        rows=search(self.visible_events(),self._query,dt.date.today(),self._kind,self._category)
         if self._view=='tasks':
             rows=[v for v in rows if v['task'] and (self._planning_filter=='all' or (self._planning_filter=='undated')==v['unscheduled']) and (self._project_filter=='*' or v['project']==self._project_filter) and (self._priority_filter<0 or v['priority']==self._priority_filter)]
         if self._view=='tasks' and self._task_order!='default':
             rows.sort(key=lambda v:(-v['priority'],v['done'],v['title'].casefold()) if self._task_order=='priority' else (v['project'].casefold(),-v['priority'],v['title'].casefold()) if self._task_order=='project' else (v['minutes'],v['title'].casefold()) if self._task_order=='duration' else (v['unscheduled'],v['date'],v['time'],v['title'].casefold()) if self._task_order=='planned' else (v['title'].casefold(),v['id']))
-        return rows
+        return self.calendar_rows(rows)
     @Property(int,notify=changed)
-    def conflictCount(self):return sum(v['conflict'] for v in instances(self._events,self._selected,1))
+    def conflictCount(self):return sum(v['conflict'] for v in instances(self.visible_events(),self._selected,1))
     @Slot()
     def reload(self):
         try:
@@ -439,7 +508,7 @@ class Bridge(QObject):
         if not draft_snapshot:return source
         draft=json.loads(draft_snapshot)
         validate([draft])
-        editable={'title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until'}
+        editable={'calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until'}
         identity=lambda entry:{k:v for k,v in entry.items() if k not in editable}
         if identity(draft)!=identity(source):
             raise ValueError("The event identity or series metadata cannot be changed by merging.")
@@ -452,7 +521,7 @@ class Bridge(QObject):
         try:
             first=self.merge_editor_draft(self.merge_source(json.loads(first_snapshot),self._events),draft_snapshot)
             choices=[]
-            for e in self._events:
+            for e in self.visible_events():
                 if e['task'] or e.get('groupId') or e.get('seriesId') or e['allDay']!=first['allDay'] or not occurs(e,parse(first['date'])):continue
                 if e['repeat']!='none':
                     if e['id']==first.get('occurrenceOf') and first['date']==first.get('occurrenceDate'):continue
@@ -504,7 +573,7 @@ class Bridge(QObject):
                 raise ConflictError("This event has changed. Reopen it before unlinking.")
             draft=json.loads(draft_snapshot) if draft_snapshot else source
             validate([draft])
-            editable={'title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until','task','priority','project','checklist','weekdays'}
+            editable={'calendar','title','date','time','minutes','allDay','category','location','notes','reminder','repeat','until','task','priority','project','checklist','weekdays'}
             if {k:v for k,v in source.items() if k not in editable}!={k:v for k,v in draft.items() if k not in editable}:
                 raise ValueError("The event identity cannot be changed by unlinking.")
             group=source.get('groupId')
@@ -724,26 +793,6 @@ class Bridge(QObject):
             folder=QStandardPaths.writableLocation(QStandardPaths.DownloadLocation) or str(Path.home())
             return QUrl.fromLocalFile(str(Path(folder)/item['name'])).toString()
         except Exception as e:self.fail(e);return ''
-    def backup_document(self,events):
-        refs=self.store.attachment_refs(events)
-        document={'format':'liquid-glass-calendar','version':2 if refs else 1,'events':events}
-        if refs:document['files']={ident:base64.b64encode(self.store.attachment_data(ident)).decode('ascii') for ident in refs}
-        return document
-    @staticmethod
-    def backup_attachment_files(document,events,check_cancel=None,progress=None):
-        refs=Store.attachment_refs(events);files=document.get('files',{})
-        if document['version']==1 and refs:raise ValueError('This backup contains file references only. Export a complete backup from the desktop app.')
-        if not isinstance(files,dict) or set(files)!=set(refs):raise ValueError('The backup is missing attached files or contains unexpected file data.')
-        decoded={}
-        for index,(ident,size) in enumerate(refs.items()):
-            if check_cancel:check_cancel()
-            text=files[ident]
-            if not isinstance(text,str) or len(text)>((MAX_ATTACHMENT_BYTES+2)//3)*4:raise ValueError('Invalid attached file data.')
-            data=base64.b64decode(text,validate=True)
-            if len(data)!=size or hashlib.sha256(data).hexdigest()!=ident:raise ValueError('An attached file failed its integrity check.')
-            decoded[ident]=data
-            if progress:progress((index+1)/max(1,len(refs)))
-        return decoded
     @Slot(str,str)
     def exportFile(self,url,kind):
         try:
@@ -751,7 +800,7 @@ class Bridge(QObject):
             if not target:raise ValueError("Choose a local file.")
             path=Path(target)
             events=self.store.read()
-            text=export_ics(events) if kind=='ics' else json.dumps(self.backup_document(events),ensure_ascii=False,indent=2)
+            text=export_ics(events) if kind=='ics' else json.dumps(backup_document(self.store, events),ensure_ascii=False,indent=2)
             # QSaveFile keeps an existing export intact until the complete write commits.
             output=QSaveFile(str(path))
             if not output.open(QIODevice.WriteOnly):raise OSError(output.errorString())
@@ -778,7 +827,7 @@ class Bridge(QObject):
         path=QUrl(url).toLocalFile()
         if not path:self.fail('Choose a local JSON backup.');return False
         self.clearError();self._import_progress=0;self._import_stage='Reading backup';self._import_cancellable=True
-        job=ImportJob(path,self.store.path,self.store.backup_dir,self.backup_attachment_files,self)
+        job=ImportJob(path,self.store.path,self.store.backup_dir,self)
         self._import_job=job;job.progress.connect(self.import_progress);job.finished.connect(self.import_finished)
         self.importStateChanged.emit();job.start();return True
     @Slot(int,str,bool)
@@ -811,19 +860,6 @@ class Bridge(QObject):
     def shutdown_imports(self):
         job=self._import_job
         if job is not None:job.cancel();job.thread.join()
-    @Slot(str)
-    def importFile(self,url):
-        try:
-            path=Path(QUrl(url).toLocalFile())
-            if path.stat().st_size>180_000_000:raise ValueError("The backup is too large.")
-            data=json.loads(path.read_text(encoding='utf-8'))
-            if data.get('format')!='liquid-glass-calendar' or type(data.get('version')) is not int or data.get('version') not in [1,2]:raise ValueError("Not a compatible JSON backup.")
-            imported=validate(data['events'])
-            files=self.backup_attachment_files(data,imported)
-            if any(any(k in e for k in ['occurrenceOf','occurrenceDate','originHash']) for e in imported):raise ValueError("A backup must not contain pending series edit commands.")
-            ids={e['id'] for e in self._events};new=[e for e in imported if e['id'] not in ids]
-            self.commit(self._events+new,label=f'{len(new)} new entries imported; existing IDs preserved',attachment_files=files)
-        except Exception as e:self.fail(e)
     def background_finished(self,ok,autostart,error):
         if not ok:self.fail(error);return
         try:
@@ -858,12 +894,12 @@ class Bridge(QObject):
         except Exception as e:self.fail("Could not deliver reminder: "+str(e))
 
 def main():
-    parser=argparse.ArgumentParser(prog='liquid-calendar');parser.add_argument('--version',action='version',version='Liquid Calendar '+APP_VERSION);parser.add_argument('--database',type=Path,default=DEFAULT_DB);parser.add_argument('--background',action='store_true');parser.add_argument('--smoke-test',action='store_true');parser.add_argument('--screenshot',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser(prog='liquid-calendar');parser.add_argument('--version',action='version',version='Lyven Calendar '+APP_VERSION);parser.add_argument('--database',type=Path,default=DEFAULT_DB);parser.add_argument('--background',action='store_true');parser.add_argument('--smoke-test',action='store_true');parser.add_argument('--screenshot',type=Path);args=parser.parse_args()
     if args.smoke_test and args.database==DEFAULT_DB:
         import tempfile
         args.database=Path(tempfile.mkdtemp(prefix="liquid-calendar-smoke-"))/"calendar.sqlite"
     QLocale.setDefault(QLocale('en_GB'))
-    app=QApplication(sys.argv);app.setApplicationName('Liquid Calendar');app.setApplicationVersion(APP_VERSION);app.setOrganizationName('Jonas');app.setDesktopFileName('io.github.jonas101201.LiquidCalendar' if FLATPAK else 'org.jonas.liquidcalendar');app.setApplicationDisplayName('Liquid Calendar Beta');app.setWindowIcon(QIcon(str(BASE/'icons/calendar.svg')))
+    app=QApplication(sys.argv);app.setApplicationName('Lyven Calendar');app.setApplicationVersion(APP_VERSION);app.setOrganizationName('Jonas');app.setDesktopFileName('io.github.jonas101201.LiquidCalendar' if FLATPAK else 'org.jonas.liquidcalendar');app.setApplicationDisplayName('Lyven Calendar Beta');app.setWindowIcon(QIcon(str(BASE/'icons/calendar.svg')))
     if not args.smoke_test:
         server_name=('liquid-calendar-flatpak-' if FLATPAK else 'liquid-calendar-')+str(os.getuid())
         socket=QLocalSocket();socket.connectToServer(server_name)
@@ -878,7 +914,7 @@ def main():
     engine=QQmlApplicationEngine();engine.rootContext().setContextProperty('planner',bridge);engine.load(QUrl.fromLocalFile(str(BASE/'qml/App.qml')))
     if not engine.rootObjects():return 1
     window=engine.rootObjects()[0]
-    tray=QSystemTrayIcon(QIcon(str(BASE/'icons/calendar.svg')),app);tray.setToolTip("Liquid Calendar · Reminders")
+    tray=QSystemTrayIcon(QIcon(str(BASE/'icons/calendar.svg')),app);tray.setToolTip("Lyven Calendar · Reminders")
     menu=QMenu();show=menu.addAction("Open calendar");quit_action=menu.addAction("Quit app and reminders");tray.setContextMenu(menu)
     def activate():window.show();window.raise_();window.requestActivate()
     show.triggered.connect(activate);quit_action.triggered.connect(app.quit);tray.activated.connect(lambda reason:activate() if reason in [QSystemTrayIcon.Trigger,QSystemTrayIcon.DoubleClick] else None)

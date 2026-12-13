@@ -1,3 +1,4 @@
+import QtQuick.Shapes
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,11 +12,11 @@ ApplicationWindow {
     visible:true
     width:1280; height:860
     minimumWidth:980; minimumHeight:planner.widgetCompatible?680:780
-    title:"Liquid Calendar — "+planner.version
+    title:"Lyven Calendar — "+planner.version
     color:uiColors.backgroundStart
     property bool trayAvailable:false
     readonly property bool calendarVisible:planner.view==="month"||planner.view==="week"
-    property string calendarPresentation:"month"
+    property string calendarPresentation:"week"
     readonly property string presentationKey:planner.view
     function animateView() {
         // Retarget rapid navigation from the current frame instead of flashing back.
@@ -37,8 +38,9 @@ ApplicationWindow {
     readonly property color panel:uiColors.panel
     readonly property color field:uiColors.field
     readonly property color line:uiColors.line
-    readonly property color accent:light?Qt.darker(planner.accentColor,2.8):planner.accentColor
-    readonly property color accentFill:light?Qt.darker(planner.accentColor,1.9):planner.accentColor
+    readonly property bool neutral:tint.hslSaturation===0
+    readonly property color accent:neutral?ink:light?Qt.darker(planner.accentColor,2.8):planner.accentColor
+    readonly property color accentFill:neutral?ink:light?Qt.darker(planner.accentColor,1.9):planner.accentColor
     property real opacityPreview:-1
     readonly property bool appearanceAdjusting:appearanceOpacity.pressed
     readonly property real surfaceOpacity:Math.max(light?.72:.60,opacityPreview>=0?opacityPreview:planner.glassOpacity)
@@ -49,8 +51,7 @@ ApplicationWindow {
         opacityPreview=-1;
     }
     Timer {id:appearanceSave;interval:180;repeat:false;onTriggered:win.flushAppearance()}
-    readonly property color danger:light?"#ad2850":"#ffabc6"
-    readonly property var weekData:planner.weekItems
+    readonly property color danger:neutral?ink:light?"#ad2850":"#ffabc6"
     property var planningTask:null
     property var suggestedSlots:[]
     property string exportKind:"json"
@@ -87,15 +88,15 @@ ApplicationWindow {
         leftPadding:10;rightPadding:10;topPadding:6;bottomPadding:6
         implicitHeight:38
         implicitWidth:Math.max(38,contentItem.implicitWidth+22)
-        contentItem:Text {text:button.text; textFormat:Text.PlainText; color:button.primary&&!button.navigation?(win.light?"#ffffff":"#062333"):button.textColor; opacity:button.enabled?1:.45; font.pixelSize:13; font.weight:Font.Medium; horizontalAlignment:button.navigation?Text.AlignLeft:Text.AlignHCenter;leftPadding:button.navigation?4:0;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
+        contentItem:Text {text:button.text; textFormat:Text.PlainText; color:button.primary&&!button.navigation?(win.light?"#ffffff":"#181818"):button.textColor; opacity:button.enabled?1:.45; font.pixelSize:button.text==="+"||button.text==="‹"||button.text==="›"?22:14; font.weight:button.primary?Font.DemiBold:Font.Medium; horizontalAlignment:button.navigation?Text.AlignLeft:Text.AlignHCenter;leftPadding:button.navigation?6:0;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
         scale:button.down&&win.motionEnabled?.97:1
         Behavior on scale {enabled:win.motionEnabled;NumberAnimation {duration:180;easing.type:Easing.OutCubic}}
         background:LiquidSurface {
-            light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;shadowStrength:0
+            light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting
             highlight:button.hovered?1:0
-            radius:12
-            color:button.floatingSelection?"transparent":button.primary?(button.navigation?(Qt.rgba(win.accent.r,win.accent.g,win.accent.b,.14)):(win.accentFill)):button.hovered?(win.light?"#09000000":"#0cffffff"):"transparent"
-            border.width:button.activeFocus||(button.navigation&&button.primary&&!button.floatingSelection)?1:0
+            radius:8
+            color:button.floatingSelection?"transparent":button.primary?(button.navigation?(Qt.rgba(win.accent.r,win.accent.g,win.accent.b,.14)):(win.accentFill)):button.hovered?(win.light?"#10000000":"#10ffffff"):"transparent"
+            border.width:button.visualFocus?2:0
             border.color:button.activeFocus?win.accent:Qt.rgba(win.accent.r,win.accent.g,win.accent.b,.4)
             Rectangle {visible:button.navigation&&button.primary&&!button.floatingSelection;x:0;anchors.verticalCenter:parent.verticalCenter;width:3;height:16;radius:1;color:win.accent}
         }
@@ -114,7 +115,7 @@ ApplicationWindow {
         scale:down&&win.motionEnabled?.98:1
         Behavior on scale {enabled:win.motionEnabled;NumberAnimation {duration:180;easing.type:Easing.OutCubic}}
         background:LiquidSurface {
-            light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;glassOpacity:win.surfaceOpacity;radius:18;shadowStrength:0
+            light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;glassOpacity:win.surfaceOpacity;radius:18
             highlight:choice.hovered?.7:0
             border.width:choice.checked||choice.activeFocus?2:1
             border.color:choice.checked||choice.activeFocus?win.accent:win.line
@@ -148,16 +149,16 @@ ApplicationWindow {
                 Label {width:parent.width-24;text:choice.text;color:win.ink;font.pixelSize:14;font.bold:true;elide:Text.ElideRight}
                 Label {width:20;text:choice.checked?"✓":"";color:win.accent;font.pixelSize:15;horizontalAlignment:Text.AlignRight}
             }
-            Label {width:parent.width;text:choice.caption;color:win.muted;font.pixelSize:11;wrapMode:Text.Wrap;maximumLineCount:2;elide:Text.ElideRight}
+            Label {width:parent.width;text:choice.caption;color:win.muted;font.pixelSize:13;wrapMode:Text.Wrap;maximumLineCount:2;elide:Text.ElideRight}
         }
     }
     component Surface: LiquidSurface {light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;glassOpacity:win.surfaceOpacity}
     component Field: TextField {
         color:win.ink;placeholderTextColor:win.muted;selectionColor:planner.accentColor;selectedTextColor:"#062333"
         font.pixelSize:13;padding:11;implicitHeight:40;selectByMouse:true
-        background:LiquidSurface {light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;radius:10;shadowStrength:0;glassOpacity:Math.min(.98,win.surfaceOpacity+.06);border.color:parent.activeFocus?win.accent:win.line}
+        background:LiquidSurface {light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;radius:10;glassOpacity:Math.min(.98,win.surfaceOpacity+.06);border.color:parent.activeFocus?win.accent:win.line}
     }
-    readonly property var linkedGroups:Cal.groupIndex(planner.events)
+    readonly property var linkedGroups:editorSurface.linkedGroups
     function groupFor(record) {return Cal.groupDetails([],record.event,linkedGroups);}
     component Entry: Surface {
         id:entry
@@ -171,7 +172,6 @@ ApplicationWindow {
         readonly property real rowHeight:Math.max(58,entryDetails.implicitHeight)
         implicitHeight:rowHeight+24+(checklistExpanded?record.checklist.length*38+8:0)
         radius:10
-        shadowStrength:0
         border.width:group.id?1:0
         border.color:Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.3)
         color:entryHover.hovered?Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.07):"transparent"
@@ -179,15 +179,15 @@ ApplicationWindow {
         Rectangle {x:12;y:parent.height-1;width:parent.width-24;height:1;color:win.line;opacity:.7}
         RowLayout {
             anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12;height:entry.rowHeight;spacing:10
-            Rectangle {width:3;Layout.preferredHeight:26;Layout.alignment:Qt.AlignVCenter;radius:1;color:entry.record.conflict?win.danger:entry.record.color}
+            Rectangle {width:3;Layout.preferredHeight:26;Layout.alignment:Qt.AlignVCenter;radius:1;color:entry.record.calendarColor||(win.neutral?win.muted:entry.record.conflict?win.danger:entry.record.color)}
             Action {visible:entry.record.task;text:entry.record.done?"✓":"○";Accessible.name:entry.record.repeated&&entry.record.done?"Reopen completed series":"Toggle task completion";onClicked:planner.toggleTask(entry.record.id,entry.record.occurrenceDate,entry.record.fingerprint)}
             ColumnLayout {
                 id:entryDetails
                 Layout.fillWidth:true;Layout.minimumWidth:0;spacing:5
                 BalancedTitle {objectName:"entryTitle";Layout.fillWidth:true;sourceText:entry.record.title;textFormat:Text.PlainText;color:win.ink;font.pixelSize:14;font.weight:Font.DemiBold;font.strikeout:entry.record.done;elide:Text.ElideRight}
-                Label {Layout.fillWidth:true;text:entry.record.unscheduled?"Undated · "+entry.record.minutes+" min":(entry.showDate?entry.record.date+" · ":"")+(entry.record.allDay?"All day":(entry.record.carry?"Continued · ":"")+entry.record.time+" · "+entry.record.minutes+" min")+(entry.record.conflict?" · Overlap":"")+((entry.record.event.attachments||[]).length?" · Files: "+entry.record.event.attachments.length:"");color:entry.record.conflict?win.danger:win.muted;font.pixelSize:11;elide:Text.ElideRight}
+                Label {Layout.fillWidth:true;text:entry.record.unscheduled?"Undated · "+entry.record.minutes+" min":(entry.showDate?entry.record.date+" · ":"")+(entry.record.allDay?"All day":(entry.record.carry?"Continued · ":"")+entry.record.time+" · "+entry.record.minutes+" min")+(entry.record.conflict?" · Overlap":"")+((entry.record.event.attachments||[]).length?" · Files: "+entry.record.event.attachments.length:"");color:entry.record.conflict?win.danger:win.muted;font.pixelSize:13;elide:Text.ElideRight}
                 Label {visible:!!entry.group.id;objectName:"linkedEventBadge";Layout.fillWidth:true;text:"↔ "+entry.group.label+" · "+entry.group.peers.map(function(e){return e.title;}).join(", ");textFormat:Text.PlainText;color:win.accent;font.pixelSize:10;elide:Text.ElideRight;ToolTip.visible:linkedHover.hovered;ToolTip.text:entry.group.peers.map(function(e){return e.date+" · "+(e.allDay?"All day":e.time)+" · "+e.title;}).join("\n");HoverHandler {id:linkedHover}}
-                Label {visible:entry.record.task&&(entry.record.priority>0||entry.record.project.length>0);Layout.fillWidth:true;text:(["","Low priority","Medium priority","High priority"])[entry.record.priority]+(entry.record.priority&&entry.record.project?" · ":"")+entry.record.project;textFormat:Text.PlainText;color:entry.record.priority===3?win.danger:win.accent;font.pixelSize:11;elide:Text.ElideRight}
+                Label {visible:entry.record.task&&(entry.record.priority>0||entry.record.project.length>0);Layout.fillWidth:true;text:(["","Low priority","Medium priority","High priority"])[entry.record.priority]+(entry.record.priority&&entry.record.project?" · ":"")+entry.record.project;textFormat:Text.PlainText;color:entry.record.priority===3?win.danger:win.accent;font.pixelSize:13;elide:Text.ElideRight}
             }
             Action {visible:entry.record.task&&entry.record.checklist.length>0;text:entry.record.checklistDone+"/"+entry.record.checklist.length+(entry.checklistExpanded?" ▴":" ▾");Accessible.name:"Show checklist progress";onClicked:entry.setChecklistExpanded(!entry.checklistExpanded)}
             Action {visible:entry.record.task&&!entry.record.done;text:entry.compact?"Plan":"Find time";onClicked:win.planTask(entry.record)}
@@ -211,11 +211,11 @@ ApplicationWindow {
     function refreshSlots(){planner.clearError();slotError="";suggestedSlots=planner.slotsOn(planningTask.id,planningTask.occurrenceDate,slotDate);slotError=planner.error;}
     function planTask(record){planningTask=record;slotDate=planner.selected;slotDateField.text=slotDate;refreshSlots();slotPopup.open();}
     function shiftSlots(n){var d=dateValue(slotDate);d.setDate(d.getDate()+n);slotDate=Qt.formatDateTime(d,"yyyy-MM-dd");slotDateField.text=slotDate;refreshSlots();}
-    readonly property bool creationModalOpen:planner.importBusy||creationMenu.visible||quickPopup.visible||templateLibrary.visible||templateEditPopup.visible||datePopup.visible||slotPopup.visible||projectPopup.visible||commandPalette.visible||shortcutsPopup.visible||saveDialog.visible||importDialog.visible
+    readonly property bool creationModalOpen:planner.importBusy||creationMenu.visible||quickPopup.visible||templateLibrary.visible||templateEditPopup.visible||datePopup.visible||slotPopup.visible||calendarPopup.visible||projectPopup.visible||commandPalette.visible||shortcutsPopup.visible||saveDialog.visible||importDialog.visible
     function openQuick(){quickInput.text="";quickPopup.preview=({error:"",summary:""});quickPopup.open();quickInput.forceActiveFocus();}
     function newEvent(){editorSurface.openEvent(null,dateValue(planner.selected));}
     function goToDate(value){if(planner.view==="month")editorSurface.jump(dateValue(value));else planner.selectDate(value);}
-    function goToToday(){planner.today();if(planner.view==="month")editorSurface.jump(dateValue(planner.selected));}
+    function goToToday(){planner.today();miniMonth.page=Cal.month(Cal.parse(planner.selected),0);if(planner.view==="month")editorSurface.jump(dateValue(planner.selected));}
     Shortcut {sequence:"Ctrl+N";enabled:!editorSurface.modalOpen&&!win.creationModalOpen;onActivated:win.newEvent()}
     Shortcut {sequence:"Ctrl+F";enabled:!editorSurface.modalOpen&&!win.creationModalOpen;onActivated:{planner.setView("search");globalSearch.forceActiveFocus();}}
     readonly property bool textInputFocused:activeFocusItem!==null&&typeof activeFocusItem.undo==="function"
@@ -380,68 +380,225 @@ ApplicationWindow {
             }
         }
     }
-    Canvas {
-        id:liquidBackdrop
-        x:-18;y:-18;width:win.width+36;height:win.height+36
-        opacity:1
-        onWidthChanged:requestPaint()
-        onHeightChanged:requestPaint()
-        Connections {target:win;function onLightChanged(){liquidBackdrop.requestPaint();}function onTintChanged(){liquidBackdrop.requestPaint();}}
-        onPaint:{
-            var ctx=getContext("2d");ctx.clearRect(0,0,width,height);
-            var base=ctx.createLinearGradient(0,0,width,height);
-            base.addColorStop(0,String(win.uiColors.backgroundStart));base.addColorStop(1,String(win.uiColors.backgroundEnd));
-            ctx.fillStyle=base;ctx.fillRect(0,0,width,height);
-            function rgba(color,alpha){return "rgba("+Math.round(color.r*255)+","+Math.round(color.g*255)+","+Math.round(color.b*255)+","+alpha+")";}
-            function glow(x,y,r,color){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"transparent");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
-            glow(width*.88,height*.08,width*.62,rgba(win.tint,win.light?.25:.22));
-            glow(width*.14,height*.85,width*.58,rgba(win.uiColors.secondary,win.light?.18:.14));
-            glow(width*.68,height*.72,width*.42,rgba(win.tint,win.light?.12:.12));
-            var ribbon=ctx.createLinearGradient(0,0,width,height);
-            ribbon.addColorStop(0,win.light?"rgba(255,255,255,.56)":rgba(win.tint,.10));
-            ribbon.addColorStop(.55,win.light?"rgba(255,255,255,.06)":rgba(win.tint,.03));
-            ribbon.addColorStop(1,win.light?"rgba(255,255,255,.40)":rgba(win.uiColors.secondary,.12));
-            ctx.beginPath();ctx.moveTo(-width*.1,height*.32);
-            ctx.bezierCurveTo(width*.28,-height*.08,width*.48,height*1.18,width*1.12,height*.53);
-            ctx.strokeStyle=ribbon;ctx.lineWidth=width*.13;ctx.stroke();
-            ctx.strokeStyle=win.light?"rgba(255,255,255,.42)":"rgba(217,229,255,.09)";
-            ctx.lineWidth=1;ctx.stroke();
+    component SidebarAction: Action {
+        id: nav
+        required property string glyph
+        Layout.fillWidth: true
+        navigation: true
+        leftPadding: 34
+        Shape {
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            width: 18; height: 18
+            ShapePath {
+                strokeColor: nav.primary ? win.ink : win.muted
+                strokeWidth: 1.55; fillColor: "transparent"
+                capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
+                PathSvg {path: nav.glyph}
+            }
         }
-        SequentialAnimation on x {
-            running:win.motionEnabled&&win.visible&&win.active;loops:Animation.Infinite
-            NumberAnimation {to:-5;duration:14000;easing.type:Easing.InOutSine}
-            NumberAnimation {to:-18;duration:14000;easing.type:Easing.InOutSine}
+    }
+    component CalendarToggle: Action {
+        required property var calendar
+        navigation: true
+        text: calendar.name
+        textColor: calendar.shown ? win.ink : win.muted
+        leftPadding: 34
+        Accessible.checkable: true
+        Accessible.checked: calendar.shown
+        onClicked: {
+            var error = planner.configureCalendar(calendar.name, calendar.color, !calendar.shown)
+            if (error) { calendarPopup.open(); calendarPopup.message = error }
+        }
+        Rectangle {
+            x: 14; anchors.verticalCenter: parent.verticalCenter
+            width: 16; height: 16; radius: 5
+            border.color: parent.calendar.color
+            color: parent.calendar.shown ? parent.calendar.color : "transparent"
+            Text {anchors.centerIn:parent; text:"✓"; font.bold:true; color:"#141414"; visible:parent.parent.calendar.shown}
+        }
+    }
+    GlassPopup {
+        id: calendarPopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 460; padding: 22
+        modal: true; focus: true
+        motionEnabled: win.motionEnabled
+        property string message: ""
+        property string selectedColor: planner.calendarPalette[1]
+        onOpened: {
+            message = ""
+            calendarName.clear()
+            selectedColor = planner.calendarPalette[planner.calendars.length % planner.calendarPalette.length]
+            calendarName.forceActiveFocus()
+        }
+        function add() {
+            var name = calendarName.text.trim()
+            if (planner.calendars.some(function(c){ return c.name === name })) {
+                message = "This calendar name is already in use."
+                return
+            }
+            message = planner.configureCalendar(name, selectedColor, true)
+            if (!message) {
+                calendarName.clear()
+                selectedColor = planner.calendarPalette[planner.calendars.length % planner.calendarPalette.length]
+                calendarList.positionViewAtEnd()
+            }
+        }
+        background: Surface {glassOpacity:1; radius:16}
+        contentItem: ColumnLayout {
+            spacing: 12
+            Label {text:"Calendars"; color:win.ink; font.pixelSize:22; font.weight:Font.DemiBold}
+            Label {Layout.fillWidth:true; wrapMode:Text.Wrap; color:win.muted; text:"Hidden calendars still send reminders and reserve time."}
+            ListView {
+                id: calendarList
+                Layout.fillWidth: true; Layout.preferredHeight: Math.min(220, count * 44)
+                clip: true
+                model: planner.calendars
+                ScrollIndicator.vertical: ScrollIndicator {}
+                delegate: RowLayout {
+                    id: calendarRow
+                    required property var modelData
+                    height: 44; width: calendarList.width
+                    CalendarToggle {Layout.fillWidth:true; Layout.minimumWidth:0; calendar:calendarRow.modelData}
+                    Label {text:calendarRow.modelData.count; color:win.muted}
+                    Action {
+                        text:"Color"
+                        Accessible.name: "Change color for " + calendarRow.modelData.name
+                        onClicked: colorMenu.open()
+                        ActionMenu {
+                            id: colorMenu
+                            light:win.light; accent:win.accent
+                            Repeater {
+                                model:planner.calendarPalette
+                                delegate:ActionMenuItem {
+                                    required property int index
+                                    required property string modelData
+                                    light:win.light; accent:win.accent
+                                    text:["Gray","Blue","Green","Orange","Red","Teal"][index]
+                                    checkable:true; checked:modelData===calendarRow.modelData.color
+                                    onTriggered: calendarPopup.message = planner.configureCalendar(calendarRow.modelData.name,modelData,calendarRow.modelData.shown)
+                                }
+                            }
+                        }
+                    }
+                    Action {
+                        text:"Remove"
+                        enabled:calendarRow.modelData.name!=="Personal" && !calendarRow.modelData.count && !planner.importBusy
+                        onClicked:calendarPopup.message=planner.removeCalendar(calendarRow.modelData.name)
+                    }
+                }
+            }
+            Rectangle {Layout.fillWidth:true; height:1; color:win.line}
+            Field {
+                id: calendarName
+                Layout.fillWidth: true
+                placeholderText: "New calendar name"
+                Accessible.name: placeholderText
+                maximumLength: 48
+                onAccepted: calendarPopup.add()
+            }
+            RowLayout {
+                Repeater {
+                    model: planner.calendarPalette
+                    delegate: Action {
+                        required property string modelData
+                        required property int index
+                        Accessible.name: ["Gray","Blue","Green","Orange","Red","Teal"][index]
+                        Accessible.checkable:true; Accessible.checked:calendarPopup.selectedColor===modelData
+                        onClicked: calendarPopup.selectedColor=modelData
+                        Rectangle {
+                            anchors.centerIn:parent; width:24; height:24; radius:12; color:parent.modelData
+                            Text {anchors.centerIn:parent; text:"✓"; color:"#141414"; font.bold:true; visible:calendarPopup.selectedColor===parent.parent.modelData}
+                        }
+                    }
+                }
+                Item {Layout.fillWidth:true}
+                Action {text:"Add"; primary:true; enabled:calendarName.text.trim().length>0 && !planner.importBusy; onClicked:calendarPopup.add()}
+            }
+            Label {Layout.fillWidth:true; color:win.danger; text:calendarPopup.message; textFormat:Text.PlainText; visible:!!text; wrapMode:Text.Wrap}
+            RowLayout {
+                Label {Layout.fillWidth:true; text:"Only empty custom calendars can be removed."; wrapMode:Text.Wrap; color:win.muted; font.pixelSize:13}
+                Action {text:"Done"; onClicked:calendarPopup.close()}
+            }
         }
     }
     RowLayout {
-        anchors.fill:parent;anchors.margins:18;spacing:18
-        Surface {
-            Layout.preferredWidth:176;Layout.fillHeight:true
-            glassOpacity:Math.max(.26,win.surfaceOpacity-.24)
-            shadowStrength:win.light?.10:.18
-            radius:24
+        anchors.fill: parent
+        spacing: 0
+        Rectangle {
+            Layout.preferredWidth: Math.min(264, Math.round(win.width * .20))
+            Layout.fillHeight: true
+            color: win.panel
+            Rectangle {anchors.right: parent.right; width: 1; height: parent.height; color: win.line}
             ColumnLayout {
-                anchors.fill:parent;anchors.margins:14;spacing:10
-                Label {text:"LIQUID";color:win.accent;font.pixelSize:10;font.letterSpacing:1.7;font.weight:Font.DemiBold}
-                Label {text:"Calendar";color:win.ink;font.pixelSize:24;font.weight:Font.DemiBold}
-                Label {text:"BETA · "+planner.version;color:win.muted;font.pixelSize:10}
-                Label {text:"Time for your plans.";color:win.muted;font.pixelSize:11;Layout.bottomMargin:20}
+                anchors.fill: parent
+                anchors.leftMargin: win.width < 1150 ? 12 : 20
+                anchors.rightMargin: anchors.leftMargin
+                anchors.bottomMargin: 12
+                spacing: win.height < 760 ? 4 : 8
+                Row {
+                    Layout.preferredHeight: win.height < 760 ? 58 : 76
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Item {
+                        width: 32; height: 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        Shape {
+                            scale: .30
+                            transformOrigin: Item.TopLeft
+                            ShapePath {
+                                strokeWidth: -1
+                                fillColor: win.ink
+                                PathSvg {path: "M14 95Q-6 85 3 70L46 4Q48 1 52 1H68Z M70 2L79 23Q81 28 78 33L55 72H29L36 61L66 51L55 27Z M16 96L23 84Q47 74 56 74H106L93 96Z"}
+                            }
+                        }
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "<b>Lyven</b> Calendar"
+                        font.pixelSize: win.width < 1150 ? 17 : 21
+                        color: win.ink
+                    }
+                }
+                MiniMonth {
+                    id: miniMonth
+                    Layout.fillWidth: true
+                    selected: planner.selected
+                    compact: win.height < 760
+                    today: win.clockNow
+                    ink: win.ink
+                    muted: win.muted
+                    panel: win.panel
+                    hoverColor: win.uiColors.lifted
+                    onPicked: function(day) {
+                        if (!win.calendarVisible && planner.view !== "today" && planner.view !== "agenda")
+                            planner.setView(win.calendarPresentation)
+                        if (planner.view === "month") {
+                            editorSurface.jump(Cal.parse(day))
+                        } else {
+                            planner.selectDate(day)
+                        }
+                    }
+                }
+                Rectangle {Layout.fillWidth: true; height: 1; color: win.line}
                 Item {
                     Layout.fillWidth:true;implicitHeight:navigationRail.implicitHeight
                     LiquidSurface {
                         id:navigationHighlight
-                        width:parent.width;height:38;radius:12;shadowStrength:0
+                        width:parent.width;height:navigationRail.rowHeight;radius:8
                         light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting
                         visible:!!navigationRail.selectedItem
                         y:navigationRail.selectedItem?navigationRail.selectedItem.y:0
                         color:Qt.rgba(win.accent.r,win.accent.g,win.accent.b,.14)
-                        border.color:Qt.rgba(win.accent.r,win.accent.g,win.accent.b,.4)
+                        border.width:0
                         Behavior on y {enabled:win.motionEnabled;NumberAnimation {duration:260;easing.type:Easing.OutCubic}}
                         Rectangle {x:0;anchors.verticalCenter:parent.verticalCenter;width:3;height:16;radius:1;color:win.accent}
                     }
                     ColumnLayout {
                         id:navigationRail
-                        anchors.left:parent.left;anchors.right:parent.right;spacing:10
+                        readonly property int rowHeight: win.height < 760 ? 32 : 38
+                        anchors.left:parent.left;anchors.right:parent.right;spacing:3
                         readonly property int selectedIndex:win.calendarVisible?1:["today","month","agenda","tasks","search"].indexOf(planner.view)
                         property var selectedItem:null
                         function updateHighlight(){selectedItem=selectedIndex>=0?navigationItems.itemAt(selectedIndex):null;}
@@ -450,88 +607,227 @@ ApplicationWindow {
                             id:navigationItems
                             onItemAdded:Qt.callLater(navigationRail.updateHighlight)
                             model:[{id:"today",label:"Today"},{id:"month",label:"Calendar"},{id:"agenda",label:"Agenda"},{id:"tasks",label:"Tasks"},{id:"search",label:"Search"}]
-                            delegate:Action {required property var modelData;Layout.fillWidth:true;navigation:true;floatingSelection:true;text:modelData.label;primary:planner.view===modelData.id||(modelData.id==="month"&&win.calendarVisible);onClicked:planner.setView(modelData.id==="month"?win.calendarPresentation:modelData.id)}
+                            delegate: SidebarAction {
+                                required property var modelData
+                                Layout.preferredHeight: navigationRail.rowHeight
+                                floatingSelection: true
+                                text: modelData.label
+                                glyph: ({
+                                    today: "M9 2a7 7 0 1 0 .01 0M9 5v4l3 2",
+                                    month: "M2 4h14v12H2zM2 8h14M5 2v3M13 2v3",
+                                    agenda: "M2 4h1M7 4h9M2 9h1M7 9h9M2 14h1M7 14h9",
+                                    tasks: "M14 9v6H2V3h9M6 8l3 3 7-8",
+                                    search: "M7.5 2a5.5 5.5 0 1 0 .01 0M12 12l4 4"
+                                })[modelData.id]
+                                primary: planner.view===modelData.id || (modelData.id==="month" && win.calendarVisible)
+                                onClicked: planner.setView(modelData.id==="month" ? win.calendarPresentation : modelData.id)
+                            }
                         }
                     }
                 }
-                Item {Layout.fillHeight:true}
-                Label {Layout.fillWidth:true;text:planner.remindersEnabled?"● Reminders enabled":"Reminders paused";color:win.muted;font.pixelSize:10;wrapMode:Text.Wrap}
-                Label {Layout.fillWidth:true;text:"Local to this computer";color:win.muted;font.pixelSize:10;wrapMode:Text.Wrap}
-                Action {Layout.fillWidth:true;navigation:true;text:"Commands";shortcutHint:"Ctrl+K";onClicked:commandPalette.show(win.activeFocusItem)}
-                Action {Layout.fillWidth:true;navigation:true;text:"Settings";primary:planner.view==="settings";onClicked:planner.setView("settings")}
+                Rectangle {Layout.fillWidth:true; height:1; color:win.line}
+                Action {
+                    id: calendarManager
+                    Layout.preferredHeight: 32
+                    textColor: win.muted
+                    Layout.fillWidth: true
+                    navigation: true
+                    text: "My calendars"
+                    Accessible.name: "Manage calendars"
+                    onClicked: calendarPopup.open()
+                    Label {
+                        anchors.right: parent.right; anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: win.muted
+                        text: "+"; font.pixelSize: 21
+                    }
+                }
+                ListView {
+                    id: sidebarCalendars
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
+                    clip: true
+                    model: planner.calendars
+                    ScrollIndicator.vertical: ScrollIndicator {active: sidebarCalendars.contentHeight > sidebarCalendars.height}
+                    delegate: CalendarToggle {required property var modelData; calendar: modelData; width: sidebarCalendars.width; height: 32}
+                }
+                Rectangle {Layout.fillWidth:true; height:1; color:win.line}
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    SidebarAction {
+                        text: "Commands"
+                        glyph: "M6 6H4a2 2 0 1 1 2-2v10a2 2 0 1 1-2-2h10a2 2 0 1 1-2 2V4a2 2 0 1 1 2 2H6"
+                        shortcutHint: "Ctrl+K"
+                        onClicked: commandPalette.show(win.activeFocusItem)
+                    }
+                    SidebarAction {
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: 42
+                        glyph: "M2 5h3M9 5h7M2 13h7M13 13h3M5 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 13a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+                        Accessible.name: "Settings"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Settings"
+                        primary: planner.view==="settings"
+                        onClicked: planner.setView("settings")
+                    }
+                }
             }
         }
         ColumnLayout {
-            Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumWidth:0;spacing:12
+            Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumWidth:0;spacing:0
             RowLayout {
                 Layout.fillWidth:true
-                ColumnLayout {
-                    Layout.fillWidth:true;Layout.minimumWidth:0;spacing:4
-                    Label {text:planner.view==="today"?"YOUR OVERVIEW":planner.view==="week"?"MAKE ROOM FOR YOUR PLANS":"YOUR CALENDAR";color:win.accent;font.pixelSize:10;font.letterSpacing:1.5}
-                    BalancedTitle {Layout.fillWidth:true;sourceText:planner.view==="today"?planner.dayTitle:planner.view==="agenda"?"Coming up":planner.view==="search"?"Find anything":planner.view==="tasks"?"Your tasks":planner.view==="settings"?"Make it yours":planner.title;color:win.ink;font.pixelSize:28;font.weight:Font.DemiBold;elide:Text.ElideRight}
+                Layout.preferredHeight:76
+                Layout.leftMargin:win.width<1150?12:24
+                Layout.rightMargin:16
+                spacing:4
+                BalancedTitle {
+                    Layout.fillWidth:true
+                    Layout.minimumWidth:0
+                    Layout.preferredWidth:240
+                    sourceText:planner.view==="today"?planner.dayTitle:planner.view==="agenda"?"Agenda":planner.view==="search"?"Search":planner.view==="tasks"?"Tasks":planner.view==="settings"?"Settings":planner.title
+                    color:win.ink
+                    font.pixelSize:win.width<1150?22:26
+                    font.weight:Font.DemiBold
+                    elide:Text.ElideRight
                 }
-                Action {visible:["today","week","month","agenda"].indexOf(planner.view)>=0;text:"Date";shortcutHint:"Ctrl+L";onClicked:{jumpDate.text=planner.selected;datePopup.open();}}
+                Surface {
+                    id: calendarModeSwitch
+                    visible: win.calendarVisible || planner.view === "today"
+                    enabled: !planner.importBusy
+                    implicitWidth: calendarModeRow.implicitWidth + 6
+                    implicitHeight: 44
+                    radius: 10
+                    color: win.uiColors.lifted
+                    border.width: 0
+
+                    readonly property var buttons: [calendarDayButton, calendarMonthButton, calendarWeekButton]
+                    readonly property int activeIndex: planner.view === "week" ? 2 : planner.view === "month" ? 1 : 0
+                    readonly property int selectedIndex: calendarModePointer.dragging ? calendarModePointer.previewIndex : activeIndex
+                    readonly property real firstX: calendarModeRow.x
+                    readonly property real lastX: firstX + calendarWeekButton.x
+                    readonly property real step: calendarDayButton.width + calendarModeRow.spacing
+
+                    function indexAt(leftEdge) {
+                        return Math.round((Math.max(firstX, Math.min(lastX, leftEdge)) - firstX) / step)
+                    }
+                    function activate(index) {
+                        var button = buttons[index]
+                        button.forceActiveFocus()
+                        button.clicked()
+                    }
+                    Rectangle {
+                        id: calendarModeHighlight
+                        y: calendarModeRow.y
+                        width: calendarDayButton.width
+                        height: calendarDayButton.height
+                        radius: 8
+                        color: win.accentFill
+                        x: calendarModePointer.dragging ? calendarModePointer.previewX
+                            : calendarModeRow.x + calendarModeSwitch.buttons[calendarModeSwitch.activeIndex].x
+                        Behavior on x {
+                            enabled: win.motionEnabled && !calendarModePointer.dragging
+                            NumberAnimation {duration:160; easing.type:Easing.OutCubic}
+                        }
+                    }
+                    Row {
+                        id: calendarModeRow
+                        anchors.centerIn: parent
+                        spacing: 2
+                        component ModeButton: Action {
+                            width: 72
+                            floatingSelection: true
+                            primary: calendarModeSwitch.buttons[calendarModeSwitch.selectedIndex] === this
+                            Accessible.name: text + " view"
+                            Accessible.checkable: true
+                            Accessible.checked: calendarModeSwitch.buttons[calendarModeSwitch.activeIndex] === this
+                            Keys.onLeftPressed: calendarModeSwitch.activate(Math.max(0, calendarModeSwitch.buttons.indexOf(this) - 1))
+                            Keys.onRightPressed: calendarModeSwitch.activate(Math.min(2, calendarModeSwitch.buttons.indexOf(this) + 1))
+                        }
+                        ModeButton {
+                            id: calendarDayButton
+                            text: "Day"
+                            onClicked: planner.setView("today")
+                        }
+                        ModeButton {
+                            id: calendarMonthButton
+                            text: "Month"
+                            onClicked: {editorSurface.mode = 0; planner.setView("month")}
+                        }
+                        ModeButton {
+                            id: calendarWeekButton
+                            text: "Week"
+                            onClicked: planner.setView("week")
+                        }
+                    }
+                    MouseArea {
+                        id: calendarModePointer
+                        anchors.fill: parent
+                        preventStealing: true
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                        property bool dragging: false
+                        property real pressX: 0
+                        property real grabOffset: 0
+                        property real previewX: 0
+                        readonly property int previewIndex: calendarModeSwitch.indexAt(previewX)
+                        onPressed: function(mouse) {
+                            pressX = mouse.x
+                            dragging = false
+                            var offset = mouse.x - calendarModeHighlight.x
+                            grabOffset = offset >= 0 && offset <= calendarModeHighlight.width
+                                ? offset : calendarModeHighlight.width / 2
+                        }
+                        onPositionChanged: function(mouse) {
+                            if (!pressed) return
+                            if (!dragging && Math.abs(mouse.x - pressX) < Qt.styleHints.startDragDistance) return
+                            previewX = Math.max(calendarModeSwitch.firstX, Math.min(calendarModeSwitch.lastX, mouse.x - grabOffset))
+                            dragging = true
+                        }
+                        onReleased: function(mouse) {
+                            var index = dragging ? previewIndex : calendarModeSwitch.indexAt(mouse.x - calendarModeHighlight.width / 2)
+                            calendarModeSwitch.activate(index)
+                            dragging = false
+                        }
+                        onCanceled: dragging = false
+                    }
+                }
+                Item {Layout.fillWidth:true;visible:win.calendarVisible||planner.view==="today";Layout.minimumWidth:0;Layout.preferredWidth:Math.max(0,win.width/2-510)}
+                Action {id:previousPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;text:"‹";Accessible.name:"Previous period";onClicked:planner.view==="month"?editorSurface.navigate(-1):planner.navigate(-1)}
                 Action {id:todayAction;visible:planner.view!=="settings";text:"Today";onClicked:win.goToToday()}
-                Action {id:toolsButton;visible:planner.view!=="settings";text:"Tools ▾";Accessible.name:"Creation tools";onClicked:creationMenu.open()
+                Action {id:nextPeriod;visible:win.calendarVisible||planner.view==="today";enabled:planner.view!=="month"||!editorSurface.globalMode;text:"›";Accessible.name:"Next period";onClicked:planner.view==="month"?editorSurface.navigate(1):planner.navigate(1)}
+                Action {
+                    visible:win.width>=1150&&planner.view!=="settings"
+                    Accessible.name:"Search"
+                    shortcutHint:"Ctrl+F"
+                    onClicked:{planner.setView("search");globalSearch.forceActiveFocus()}
+                    contentItem: Item {
+                        implicitWidth:18
+                        Rectangle {
+                            width:14;height:14;radius:7
+                            anchors.verticalCenter:parent.verticalCenter
+                            color:"transparent";border.width:2;border.color:win.ink
+                            Rectangle {x:11;y:13;width:8;height:2;rotation:45;color:win.ink}
+                        }
+                    }
+                }
+                Action {id:toolsButton;visible:planner.view!=="settings";text:"•••";Accessible.name:"Creation tools";onClicked:creationMenu.open()
                     ActionMenu {accent:win.accent;id:creationMenu;parent:toolsButton;light:win.light;y:toolsButton.height+4;x:Math.min(0,toolsButton.width-width)
+                        ActionMenuItem {accent:win.accent;light:win.light;text:"Jump to date…";shortcutHint:"Ctrl+L";onTriggered:{jumpDate.text=planner.selected;datePopup.open()}}
+                        ActionMenuItem {accent:win.accent;light:win.light;text:"New task";onTriggered:editorSurface.openNewTask(win.dateValue(planner.selected))}
                         ActionMenuItem {accent:win.accent;id:quickAddAction;light:win.light;text:"Quick add…";shortcutHint:"Ctrl+Shift+N";onTriggered:win.openQuick()}
                         ActionMenuItem {accent:win.accent;id:templatesAction;light:win.light;text:"Event templates…";onTriggered:templateLibrary.open()}
                     }
                 }
-                Action {visible:planner.view!=="settings";text:"+ Task";primary:planner.view==="tasks";onClicked:editorSurface.openNewTask(win.dateValue(planner.selected))}
-                Action {visible:planner.view!=="settings";text:"+ Event";shortcutHint:"Ctrl+N";primary:planner.view!=="tasks";onClicked:win.newEvent()}
+                Action {visible:planner.view==="tasks";text:"+ Task";primary:planner.view==="tasks";onClicked:editorSurface.openNewTask(win.dateValue(planner.selected))}
+                Action {visible:planner.view!=="settings";text:"+";Accessible.name:"New event";shortcutHint:"Ctrl+N";primary:planner.view!=="tasks";onClicked:win.newEvent()}
             }
-            RowLayout {
-                visible:planner.view==="today"||win.calendarVisible
-                Surface {
-                    id:calendarModeSwitch
-                    visible:win.calendarVisible;implicitWidth:154;implicitHeight:42;radius:14;shadowStrength:0
-                    readonly property real firstX:calendarModeRow.x+calendarMonthButton.x
-                    readonly property real lastX:calendarModeRow.x+calendarWeekButton.x
-                    LiquidSurface {
-                        id:calendarModeHighlight
-                        y:calendarModeRow.y
-                        width:planner.view==="week"?calendarWeekButton.width:calendarMonthButton.width;height:38;radius:12;shadowStrength:0
-                        light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting
-                        x:calendarModePointer.dragging?calendarModePointer.previewX:(planner.view==="week"?calendarModeSwitch.lastX:calendarModeSwitch.firstX)
-                        color:win.accentFill
-                        Behavior on x {enabled:win.motionEnabled&&!calendarModePointer.dragging;NumberAnimation {duration:240;easing.type:Easing.OutCubic}}
-                    }
-                    Row {id:calendarModeRow;anchors.centerIn:parent;spacing:2
-                        Action {id:calendarMonthButton;floatingSelection:true;text:"Month";primary:calendarModePointer.dragging?calendarModePointer.previewIndex===0:planner.view==="month";Accessible.name:"Calendar month view";onClicked:{editorSurface.mode=0;planner.setView("month");}}
-                        Action {id:calendarWeekButton;floatingSelection:true;text:"Week";primary:calendarModePointer.dragging?calendarModePointer.previewIndex===1:planner.view==="week";Accessible.name:"Calendar week view";onClicked:planner.setView("week")}
-                    }
-                    MouseArea {
-                        id:calendarModePointer
-                        anchors.fill:parent;acceptedButtons:Qt.LeftButton;preventStealing:true
-                        cursorShape:pressed?Qt.ClosedHandCursor:Qt.PointingHandCursor
-                        property bool dragging:false
-                        property real pressX:0
-                        property real grabOffset:0
-                        property real previewX:0
-                        readonly property int previewIndex:previewX>(calendarModeSwitch.firstX+calendarModeSwitch.lastX)/2?1:0
-                        function clampX(x){return Math.max(calendarModeSwitch.firstX,Math.min(calendarModeSwitch.lastX,x));}
-                        onPressed:function(mouse){
-                            pressX=mouse.x;dragging=false;previewX=calendarModeHighlight.x;
-                            grabOffset=mouse.x>=calendarModeHighlight.x&&mouse.x<=calendarModeHighlight.x+calendarModeHighlight.width?mouse.x-calendarModeHighlight.x:calendarModeHighlight.width/2;
-                        }
-                        onPositionChanged:function(mouse){
-                            if(!pressed)return;
-                            if(Math.abs(mouse.x-pressX)>=Qt.styleHints.startDragDistance)dragging=true;
-                            if(dragging)previewX=clampX(mouse.x-grabOffset);
-                        }
-                        onReleased:function(mouse){
-                            var index=dragging?previewIndex:(mouse.x>calendarModeRow.x+calendarMonthButton.width+calendarModeRow.spacing/2?1:0);
-                            var button=index===1?calendarWeekButton:calendarMonthButton;
-                            button.forceActiveFocus();button.clicked();dragging=false;
-                        }
-                        onCanceled:dragging=false
-                    }
-                }
-                Action {id:previousPeriod;enabled:planner.view!=="month"||!editorSurface.globalMode;text:"‹";Accessible.name:"Previous period";onClicked:planner.view==="month"?editorSurface.navigate(-1):planner.navigate(-1)}
-                Action {id:nextPeriod;enabled:planner.view!=="month"||!editorSurface.globalMode;text:"›";Accessible.name:"Next period";onClicked:planner.view==="month"?editorSurface.navigate(1):planner.navigate(1)}
-                Label {Layout.fillWidth:true;text:planner.view==="week"?"Drag to reschedule · 15-minute steps · this occurrence only":planner.view==="month"?"Choose a day to see its events":"Your day · tasks in a separate overview";color:win.muted;font.pixelSize:11;wrapMode:Text.Wrap}
-                Label {visible:planner.view==="today"&&planner.conflictCount>0;text:planner.conflictCount+" entries overlap";color:win.danger;font.pixelSize:11}
+            Rectangle {Layout.fillWidth:true;height:1;color:win.line}
+            Label {
+                visible:planner.view==="today"&&planner.conflictCount>0
+                Layout.leftMargin:16
+                text:planner.conflictCount+" entries overlap"
+                color:win.danger
+                font.pixelSize:14
             }
             Surface {
                 visible:!planner.widgetCompatible
@@ -549,6 +845,7 @@ ApplicationWindow {
             }
             Item {
                 id:workspace
+                Layout.margins:win.calendarVisible?0:12
                 transform:Translate {id:workspaceShift}
                 Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumHeight:200
                 // TODAY: real dates and tasks, with an actionable gap finder.
@@ -561,7 +858,7 @@ ApplicationWindow {
                             RowLayout {Layout.fillWidth:true;Label {Layout.fillWidth:true;text:"Your day";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink} Label {text:planner.dayItems.length+(planner.dayItems.length===1?" entry":" entries");color:win.muted;font.pixelSize:11}}
                             Rectangle {
                                 visible:win.nextAppointment!==null
-                                Layout.fillWidth:true;implicitHeight:74;radius:12
+                                Layout.fillWidth:true;implicitHeight:74;radius:8
                                 color:win.uiColors.lifted
                                 RowLayout {
                                     anchors.fill:parent;anchors.margins:12;spacing:12
@@ -581,17 +878,16 @@ ApplicationWindow {
                         ColumnLayout {
                             anchors.fill:parent;anchors.margins:16;spacing:10
                             Label {text:"Open tasks";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink}
-                            Label {Layout.fillWidth:true;text:"Collect without pressure. Schedule when needed.";color:win.muted;font.pixelSize:11;wrapMode:Text.Wrap}
                             Action {Layout.fillWidth:true;text:"View all tasks ("+planner.tasks.length+")";onClicked:planner.setView("tasks")}
                             RefreshListView {
                                 refreshSource:planner;contextKey:"quickTasks"
                                 id:quickTasks;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.tasks.slice(0,3)
                                 delegate:Item {
                                     required property var modelData;width:quickTasks.width;implicitHeight:104
-                                    Rectangle {x:0;y:8;width:3;height:26;radius:1;color:modelData.color}
+                                    Rectangle {x:0;y:8;width:3;height:26;radius:1;color:modelData.calendarColor||(win.neutral?win.muted:modelData.color)}
                                     ColumnLayout {anchors.fill:parent;anchors.leftMargin:12;spacing:4
                                         BalancedTitle {Layout.fillWidth:true;sourceText:modelData.title;textFormat:Text.PlainText;color:win.ink;font.pixelSize:13;font.weight:Font.DemiBold;maximumLineCount:2;elide:Text.ElideRight}
-                                        Label {Layout.fillWidth:true;text:modelData.unscheduled?"Undated · "+modelData.minutes+" min":modelData.date+" · "+modelData.time;color:win.muted;font.pixelSize:11;elide:Text.ElideRight}
+                                        Label {Layout.fillWidth:true;text:modelData.unscheduled?"Undated · "+modelData.minutes+" min":modelData.date+" · "+modelData.time;color:win.muted;font.pixelSize:13;elide:Text.ElideRight}
                                         RowLayout {Layout.fillWidth:true
                                             Action {text:"✓";Accessible.name:"Complete task";onClicked:planner.toggleTask(modelData.id,modelData.occurrenceDate,modelData.fingerprint)}
                                             Item {Layout.fillWidth:true}
@@ -613,7 +909,7 @@ ApplicationWindow {
                             Label {Layout.fillWidth:true;text:"From "+win.dateValue(planner.selected).toLocaleDateString(Qt.locale("en_GB"),"dd MMMM yyyy");color:win.muted;font.pixelSize:12}
                             Repeater {model:[7,14,30];delegate:Action {required property int modelData;text:modelData+" days";primary:planner.agendaDays===modelData;onClicked:planner.setAgendaDays(modelData)}}
                         }
-                        Label {Layout.fillWidth:true;text:"Events and scheduled tasks · completed tasks hidden";color:win.muted;font.pixelSize:11;wrapMode:Text.Wrap}
+                        Label {Layout.fillWidth:true;text:"Events and scheduled tasks · completed tasks hidden";color:win.muted;font.pixelSize:13;wrapMode:Text.Wrap}
                         RefreshListView {refreshSource:planner;contextKey:planner.view+"|"+planner.selected+"|"+planner.agendaDays;id:agendaList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:4;model:planner.agendaItems
                             section.property:"date";section.criteria:ViewSection.FullString
                             section.delegate:Label {required property string section;width:agendaList.width;height:36;verticalAlignment:Text.AlignVCenter;text:win.dateValue(section).toLocaleDateString(Qt.locale("en_GB"),"dddd, dd MMMM yyyy");color:win.accent;font.pixelSize:13;font.weight:Font.DemiBold}
@@ -623,147 +919,39 @@ ApplicationWindow {
                         }
                     }
                 }
-                // WEEK: vertically and horizontally scrollable 24-hour time grid.
-                Surface {
+                Item {
                     anchors.fill:parent;visible:planner.view==="week"
-                    ColumnLayout {
-                        anchors.fill:parent;anchors.margins:10;spacing:6
-                        Item {
-                            Layout.fillWidth:true;Layout.preferredHeight:46;clip:true
-                            Row {id:weekHeader;x:timeline.gutter-timeline.contentX;width:timeline.contentWidth-timeline.gutter;spacing:0
-                            Repeater {model:planner.weekDays;delegate:Item {required property var modelData;width:timeline.columnWidth;height:46;Column {anchors.centerIn:parent;spacing:3;Label {anchors.horizontalCenter:parent.horizontalCenter;text:modelData.name;font.pixelSize:10;color:win.muted} Label {anchors.horizontalCenter:parent.horizontalCenter;text:modelData.number;color:modelData.today?win.accent:win.ink;font.pixelSize:20;font.bold:modelData.today}}}}
-                            }
-                            Rectangle {width:timeline.gutter;height:parent.height;color:win.uiColors.panel;Label {anchors.centerIn:parent;text:"Time";color:win.muted;font.pixelSize:10}}
+                    WeekView {
+                        id:weekView
+                        anchors.fill:parent
+                        days:planner.weekDays
+                        records:planner.weekItems
+                        selectedDate:planner.selected
+                        groupFor:function(record) { return win.groupFor(record); }
+                        light:win.light
+                        motionEnabled:win.motionEnabled
+                        appearanceAdjusting:win.appearanceAdjusting
+                        tint:win.tint
+                        accent:win.accent
+                        ink:win.ink
+                        muted:win.muted
+                        line:win.line
+                        danger:win.danger
+                        panelColor:win.uiColors.backgroundStart
+                        clockNow: win.clockNow
+                        onEditRequested:function(eventId, occurrenceDate) {
+                            planner.edit(eventId,occurrenceDate,true);
                         }
-                        ListView {
-                            id:allDayList;visible:count>0;Layout.fillWidth:true;Layout.preferredHeight:34;orientation:ListView.Horizontal;spacing:6;clip:true
-                            model:win.weekData.filter(function(v){return v.allDay;})
-                            delegate:Action {required property var modelData;readonly property var group:win.groupFor(modelData);text:(group.id?"↔ "+group.label+" · ":"")+modelData.date.slice(5)+" · "+modelData.title;onClicked:planner.edit(modelData.id,modelData.occurrenceDate,true)}
-                            ScrollBar.horizontal:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled}
+                        onMoveRequested:function(eventId, occurrenceDate, targetDate, minute, fingerprint) {
+                            planner.move(eventId,occurrenceDate,targetDate,minute,fingerprint);
                         }
-                        Flickable {
-                            id:timeline
-                            objectName:"timeline"
-                            Layout.fillWidth:true;Layout.fillHeight:true;clip:true
-                            readonly property real hourHeight:66
-                            readonly property real gutter:48
-                            readonly property real columnWidth:(contentWidth-gutter)/7
-                            contentWidth:Math.max(width,gutter+7*Math.max(120,win.weekData.reduce(function(n,v){return Math.max(n,v.lanes*100);},0)));contentHeight:24*hourHeight
-                            readonly property string selectedDate:planner.selected
-                            function revealSelectedDay() {
-                                var index=planner.weekDays.findIndex(function(day){return day.date===selectedDate;});
-                                if(index>=0)contentX=Math.max(0,Math.min(contentWidth-width,gutter+(index+.5)*columnWidth-width/2));
-                            }
-                            onVisibleChanged:if(visible)Qt.callLater(revealSelectedDay)
-                            onSelectedDateChanged:if(visible)Qt.callLater(revealSelectedDay)
-                            onContentWidthChanged:contentX=Math.max(0,Math.min(contentX,contentWidth-width))
-                            ScrollBar.horizontal:GlassScrollBar {id:weekHorizontalScroll;light:win.light;accent:win.accent;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;active:timeline.contentWidth>timeline.width}
-                            Component.onCompleted:{contentY=7.5*hourHeight;Qt.callLater(revealSelectedDay);}
-                            boundsBehavior:Flickable.StopAtBounds
-                            ScrollBar.vertical:GlassScrollBar {id:weekVerticalScroll;light:win.light;accent:win.accent;motionEnabled:win.motionEnabled}
-                            Item {
-                                id:timeAxis
-                                parent:timeline
-                                width:timeline.gutter;height:timeline.height-(weekHorizontalScroll.visible?weekHorizontalScroll.height:0)
-                                z:25;clip:true
-                                Rectangle {anchors.fill:parent;color:win.uiColors.panel}
-                                Repeater {model:24;delegate:Label {required property int index;x:1;y:index*timeline.hourHeight-timeline.contentY+2;font.features:({"tnum":1});text:(index<10?"0":"")+index+":00";color:win.muted;font.pixelSize:10}}
-                                MouseArea {anchors.fill:parent;onWheel:function(wheel){wheel.accepted=false;}}
-                            }
-                            Item {
-                                id:timeContent
-                                width:timeline.contentWidth;height:timeline.contentHeight
-                                Repeater {model:24;delegate:Item {required property int index;x:0;y:index*timeline.hourHeight;width:timeContent.width;height:timeline.hourHeight;Rectangle {x:timeline.gutter;y:0;width:parent.width-timeline.gutter;height:1;color:win.line} Rectangle {x:timeline.gutter;y:timeline.hourHeight/2;width:parent.width-timeline.gutter;height:1;color:win.light?"#0b0e254e":"#0affffff"}}}
-                                Repeater {
-                                    model:planner.weekDays
-                                    delegate:DropArea {
-                                        required property var modelData
-                                        required property int index
-                                        x:timeline.gutter+index*timeline.columnWidth;y:0;width:timeline.columnWidth;height:timeContent.height
-                                        enabled:!!modelData.date
-                                        keys:["liquid-calendar-event"]
-                                        Rectangle {anchors.left:parent.left;width:1;height:parent.height;color:win.line}
-                                        Rectangle {anchors.fill:parent;color:parent.containsDrag?Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.2):modelData.today?Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.07):"transparent"}
-                                        onDropped:function(drop){
-                                            var source=drop.source;
-                                            var steps=Math.round((drop.y-8-source.homeY)/timeline.hourHeight*4);
-                                            var minute=Math.max(0,Math.min(1439,source.record.start+steps*15));
-                                            planner.move(source.record.id,source.record.occurrenceDate,modelData.date,minute,source.record.fingerprint);
-                                            drop.acceptProposedAction();
-                                        }
-                                    }
-                                }
-                                Canvas {
-                                    id:linkConnections;objectName:"linkedEventConnections";anchors.fill:parent;z:2
-                                    property var records:win.weekData
-                                    property real columnWidth:timeline.columnWidth
-                                    property color connectionColor:win.accent
-                                    onRecordsChanged:requestPaint()
-                                    onColumnWidthChanged:requestPaint()
-                                    onConnectionColorChanged:requestPaint()
-                                    onWidthChanged:requestPaint()
-                                    onHeightChanged:requestPaint()
-                                    onPaint: {
-                                        var ctx=getContext("2d");ctx.reset();ctx.clearRect(0,0,width,height);
-                                        ctx.strokeStyle=connectionColor;ctx.lineWidth=2;ctx.globalAlpha=.65;
-                                        var groups=Object.create(null);
-                                        records.forEach(function(e){var id=e.event.groupId;if(id&&!e.allDay&&!e.nested&&!e.hasNested)(groups[id]||(groups[id]=[])).push(e);});
-                                        function bounds(e){var y=e.start/60*timeline.hourHeight+2;return {x:timeline.gutter+e.dayIndex*columnWidth+e.lane*columnWidth/e.lanes+3,y:y,w:Math.max(1,columnWidth*(e.laneSpan||1)/e.lanes-6),h:Math.min(1440*timeline.hourHeight/60-y,Math.max(20,e.segmentMinutes/60*timeline.hourHeight-4))};}
-                                        Object.keys(groups).forEach(function(id){
-                                            var peers=groups[id];
-                                            // Only connect visible segments within one day; badges identify cross-day links.
-                                            for(var i=0;i<peers.length;i++)for(var j=i+1;j<peers.length;j++) {
-                                                if(peers[i].id===peers[j].id||peers[i].date!==peers[j].date)continue;
-                                                var ra=bounds(peers[i]),rb=bounds(peers[j]),a,b;
-                                                if(ra.x+ra.w<=rb.x){a={x:ra.x+ra.w,y:ra.y+ra.h/2};b={x:rb.x,y:rb.y+rb.h/2};}
-                                                else if(rb.x+rb.w<=ra.x){a={x:ra.x,y:ra.y+ra.h/2};b={x:rb.x+rb.w,y:rb.y+rb.h/2};}
-                                                else if(ra.y<rb.y){a={x:ra.x+ra.w/2,y:ra.y+ra.h};b={x:rb.x+rb.w/2,y:rb.y};}
-                                                else {a={x:ra.x+ra.w/2,y:ra.y};b={x:rb.x+rb.w/2,y:rb.y+rb.h};}
-                                                ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(a.x,(a.y+b.y)/2,b.x,(a.y+b.y)/2,b.x,b.y);ctx.stroke();
-                                            }
-                                        });
-                                    }
-                                }
-                                Repeater {
-                                    id:weekEventRepeater
-                                    model:win.weekData.filter(function(v){return !v.allDay;})
-                                    delegate:ContinuousSurface {
-                                        id:eventBlock
-                                        required property var modelData
-                                        objectName:"weekEventBlock"
-                                        property var record:modelData
-                                        readonly property var group:win.groupFor(record)
-                                        readonly property real baseWidth:Math.max(1,timeline.columnWidth*(record.laneSpan||1)/record.lanes-6)
-                                        readonly property real homeX:timeline.gutter+record.dayIndex*timeline.columnWidth+record.lane*timeline.columnWidth/record.lanes+3+(record.nested?8+record.nestedLane*Math.max(1,baseWidth-16)/record.nestedLanes:0)
-                                        readonly property real homeY:record.nested?Math.max(record.start/60*timeline.hourHeight+2,record.parentStart/60*timeline.hourHeight+48):record.start/60*timeline.hourHeight+2
-                                        x:homeX;y:homeY;width:record.nested?Math.max(1,(baseWidth-16)/record.nestedLanes-(record.nestedLanes>1?4:0)):baseWidth
-                                        height:Math.max(1,Math.min((record.nested?record.parentEnd:1440)*timeline.hourHeight/60-homeY-(record.nested?6:0),Math.max(20,record.nested?record.end/60*timeline.hourHeight-homeY-2:record.segmentMinutes/60*timeline.hourHeight-4)))
-                                        readonly property color eventTint:record.conflict?win.danger:record.color
-                                        readonly property color surfaceColor:record.hasNested?Qt.rgba(eventTint.r,eventTint.g,eventTint.b,win.light?.065:.07):record.nested?Qt.tint(win.uiColors.panel,Qt.rgba(eventTint.r,eventTint.g,eventTint.b,win.light?.045:.07)):Qt.rgba(eventTint.r,eventTint.g,eventTint.b,win.light?.12:.14)
-                                        radius:record.hasNested?10:8
-                                        border.width:group.id||dragMouse.containsMouse||dragMouse.drag.active?1:0
-                                        border.color:record.conflict?Qt.rgba(win.danger.r,win.danger.g,win.danger.b,.6):dragMouse.containsMouse||dragMouse.drag.active?Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.6):Qt.rgba(eventTint.r,eventTint.g,eventTint.b,record.hasNested?.24:.18)
-                                        clip:true
-                                        color:dragMouse.containsMouse?Qt.tint(surfaceColor,Qt.rgba(win.tint.r,win.tint.g,win.tint.b,.045)):surfaceColor
-                                        Rectangle {x:0;y:8;width:2;height:Math.max(0,parent.height-16);radius:1;color:eventBlock.eventTint;opacity:eventBlock.record.hasNested?.55:.9}
-                                        z:dragMouse.drag.active?20:(record.nested?4:3)
-                                        Drag.active:dragMouse.drag.active;Drag.keys:["liquid-calendar-event"];Drag.source:eventBlock;Drag.hotSpot.x:width/2;Drag.hotSpot.y:8
-                                        Column {
-                                            anchors.fill:parent;anchors.margins:eventBlock.height<38?3:8;anchors.leftMargin:8;spacing:4
-                                            BalancedTitle {fullTextHint:false;width:parent.width;maximumLineCount:eventBlock.height>=70&&!eventBlock.record.hasNested?2:1;sourceText:eventBlock.record.title;textFormat:Text.PlainText;color:win.ink;font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight}
-                                            Label {width:parent.width;visible:eventBlock.height>38;text:(eventBlock.record.carry?"Continued · ":"")+eventBlock.record.time+"–"+(Math.floor(eventBlock.record.end/60)<10?"0":"")+Math.floor(eventBlock.record.end/60)+":"+(eventBlock.record.end%60<10?"0":"")+(eventBlock.record.end%60);color:win.muted;font.pixelSize:10;font.features:({"tnum":1});elide:Text.ElideRight}
-                                            Label {visible:eventBlock.height>85&&!!eventBlock.group.id&&!eventBlock.record.hasNested&&!eventBlock.record.nested;width:parent.width;text:eventBlock.group.label;color:win.muted;font.pixelSize:9;elide:Text.ElideRight}
-                                            Label {visible:eventBlock.height>95&&eventBlock.record.conflict&&!eventBlock.record.hasNested;width:parent.width;text:"Overlap";color:win.danger;font.pixelSize:9;elide:Text.ElideRight}
-                                        }
-                                        MouseArea {
-                                            id:dragMouse;anchors.fill:parent;hoverEnabled:true;drag.smoothed:false;drag.target:eventBlock.record.carry?null:eventBlock;drag.minimumX:timeline.gutter;drag.maximumX:timeContent.width-eventBlock.width;drag.minimumY:0;drag.maximumY:timeContent.height-eventBlock.height
-                                            onReleased:{eventBlock.Drag.drop();eventBlock.x=Qt.binding(function(){return eventBlock.homeX;});eventBlock.y=Qt.binding(function(){return eventBlock.homeY;});}
-                                            onDoubleClicked:planner.edit(eventBlock.record.id,eventBlock.record.occurrenceDate,true)
-                                        }
-                                        ToolTip.visible:dragMouse.containsMouse&&!dragMouse.drag.active;ToolTip.delay:400;ToolTip.text:record.time+" · "+record.title+(record.nested?"\nWithin: "+record.parentTitle:record.hasNested?"\nContains a linked event":"")+(group.id?"\n"+group.label+" · "+group.peers.map(function(e){return e.title;}).join(", "):"")+(record.conflict?"\nOverlaps another event":"")+"\nDouble-click to edit"
-                                    }
-                                }
-                            }
+                        allDayDelegate:Action {
+                            required property var modelData
+                            readonly property var group:win.groupFor(modelData)
+                            leftPadding: modelData.calendarColor ? 22 : 10
+                            Rectangle {x:8;anchors.verticalCenter:parent.verticalCenter;width:8;height:8;radius:4;visible:!!modelData.calendarColor;color:modelData.calendarColor||win.muted}
+                            text:(group.id?"↔ "+group.label+" · ":"")+modelData.date.slice(5)+" · "+modelData.title
+                            onClicked:planner.edit(modelData.id,modelData.occurrenceDate,true)
                         }
                     }
                 }
@@ -846,19 +1034,19 @@ ApplicationWindow {
                             RowLayout {Action {text:planner.remindersEnabled?"✓ Reminders enabled":"Enable reminders";primary:planner.remindersEnabled;onClicked:planner.setReminders(!planner.remindersEnabled)} Label {Layout.fillWidth:true;text:"Reminders run while the app is open or running in the system tray.";color:win.muted;font.pixelSize:12;wrapMode:Text.Wrap}}
                             Label {Layout.fillWidth:true;text:win.trayAvailable?"When reminders are enabled, closing the window keeps the app in the system tray. Use the tray menu or Ctrl+Q to quit.":"No system tray available: keep the app open for reminders.";color:win.muted;wrapMode:Text.Wrap;font.pixelSize:12}
                             Action {text:planner.autoStart?"✓ Start at login":"Start at login";primary:planner.autoStart;onClicked:planner.setAutoStart(!planner.autoStart)}
-                            Label {text:"Appearance";color:win.ink;font.pixelSize:16;font.bold:true}
+                            Label {text:"Theme";color:win.ink;font.pixelSize:16;font.bold:true}
                             RowLayout {
                                 Layout.fillWidth:true;spacing:10
-                                ThemeChoice {id:darkThemeChoice;Layout.fillWidth:true;Layout.minimumWidth:0;themeId:"dark";text:"Dark glass";caption:"Deep blue · luminous edges"}
-                                ThemeChoice {id:lightThemeChoice;Layout.fillWidth:true;Layout.minimumWidth:0;themeId:"light";text:"Light glass";caption:"Clear ice · soft contrast"}
+                                ThemeChoice {id:darkThemeChoice;Layout.fillWidth:true;Layout.minimumWidth:0;themeId:"dark";text:"Dark";caption:"Dark surfaces · light text"}
+                                ThemeChoice {id:lightThemeChoice;Layout.fillWidth:true;Layout.minimumWidth:0;themeId:"light";text:"Light";caption:"Light surfaces · dark text"}
                                 ThemeChoice {id:systemThemeChoice;Layout.fillWidth:true;Layout.minimumWidth:0;themeId:"auto";text:"System";caption:win.systemLight?"Desktop theme · currently light":"Desktop theme · currently dark"}
                             }
-                            Label {text:"Glass appearance";color:win.ink;font.pixelSize:16;font.bold:true}
+                            Label {text:"Appearance";color:win.ink;font.pixelSize:16;font.bold:true}
                             RowLayout {
                                 Label {text:"Accent";color:win.muted;Layout.preferredWidth:80}
                                 Repeater {
                                     id:appearanceChoices
-                                    model:[{color:"#7ceafa",name:"Ice"},{color:"#8cbcff",name:"Sky"},{color:"#72ebce",name:"Mint"},{color:"#c2adff",name:"Iris"},{color:"#ffa8cf",name:"Rose"}]
+                                    model:[{color:"#7ceafa",name:"Ice"},{color:"#8cbcff",name:"Sky"},{color:"#72ebce",name:"Mint"},{color:"#c2adff",name:"Iris"},{color:"#ffa8cf",name:"Rose"},{color:"#f4f4f4",name:"Neutral"}]
                                     delegate:Action {required property var modelData;text:modelData.name;primary:planner.accentColor===modelData.color;Accessible.name:modelData.name+" accent";onClicked:planner.setAppearance(modelData.color,planner.glassOpacity)}
                                 }
                             }
@@ -880,12 +1068,12 @@ ApplicationWindow {
                                         y:appearanceOpacity.topPadding+(appearanceOpacity.availableHeight-height)/2
                                         implicitWidth:22;implicitHeight:22;radius:11
                                         light:win.light;tint:win.tint;motionEnabled:win.motionEnabled&&!win.appearanceAdjusting;color:win.accentFill;highlight:appearanceOpacity.pressed?1:0
-                                        border.color:win.accent;shadowStrength:.12
+                                        border.color:win.accent
                                     }
                                 }
                                 Label {text:Math.round(win.surfaceOpacity*100)+"%";color:win.muted;Layout.preferredWidth:38}
                             }
-                            Label {Layout.fillWidth:true;text:"Light glass keeps at least 72% opacity for readable text.";color:win.muted;font.pixelSize:11;wrapMode:Text.Wrap}
+                            Label {Layout.fillWidth:true;text:"Light mode uses at least 72% opacity for readability.";color:win.muted;font.pixelSize:13;wrapMode:Text.Wrap}
 
                             Action {text:planner.animationsEnabled?"✓ Gentle motion":"Enable motion";primary:planner.animationsEnabled;onClicked:planner.setAnimations(!planner.animationsEnabled)}
                             Label {text:"Backup and sharing";color:win.ink;font.pixelSize:16;font.bold:true}
@@ -912,7 +1100,9 @@ ApplicationWindow {
             }
             RowLayout {
                 Layout.fillWidth:true
-                Label {Layout.fillWidth:true;Layout.minimumWidth:0;text:planner.notice||"Saved locally · app and widget connected";textFormat:Text.PlainText;color:win.muted;font.pixelSize:11;elide:Text.ElideRight}
+                visible:planner.notice!==""||planner.canUndo
+                Layout.leftMargin:12;Layout.rightMargin:12
+                Label {Layout.fillWidth:true;Layout.minimumWidth:0;text:planner.notice;textFormat:Text.PlainText;color:win.muted;font.pixelSize:13;elide:Text.ElideRight}
                 Action {visible:planner.canUndo;text:"Undo";shortcutHint:"Ctrl+Z";onClicked:planner.undo()}
             }
         }
@@ -983,7 +1173,7 @@ ApplicationWindow {
                 background:ContinuousSurface {implicitHeight:8;radius:4;color:win.field}
                 contentItem:Item {implicitHeight:8;ContinuousSurface {width:parent.width*parent.parent.visualPosition;height:parent.height;radius:4;color:win.accent}}
             }
-            Label {Layout.fillWidth:true;text:planner.importProgress+"% · Existing entries stay unchanged until the import succeeds.";color:win.muted;font.pixelSize:11;font.features:({"tnum":1});wrapMode:Text.Wrap}
+            Label {Layout.fillWidth:true;text:planner.importProgress+"% · Existing entries stay unchanged until the import succeeds.";color:win.muted;font.pixelSize:13;font.features:({"tnum":1});wrapMode:Text.Wrap}
             Action {Layout.alignment:Qt.AlignRight;text:planner.importCancellable?"Cancel import":planner.importStage.indexOf("Cancelling")===0?"Cancelling…":"Finishing…";enabled:planner.importCancellable;onClicked:planner.cancelImport()}
         }
     }
