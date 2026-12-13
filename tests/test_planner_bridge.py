@@ -17,6 +17,40 @@ class TestBridge(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.store=Store(pathlib.Path(self.temp.name)/'db.sqlite');self.bridge=Bridge(self.store,True)
  def tearDown(self):self.bridge.reload_timer.stop();self.bridge.reminder_timer.stop();self.temp.cleanup()
+ def test_group_collapse_is_independent_of_calendar_visibility(self):
+  b=self.bridge
+  b.selectDate('2026-10-28')
+  b.commit([event(calendar='Math'),event(id='b',calendar='English')])
+  for name in ('Math','English'):
+   self.assertEqual(b.groupCalendar(name,' School '),'')
+  self.assertTrue(b.groupCalendar('Math','x'*33))
+  self.assertEqual(len(b.sidebarRows),4)
+  b.toggleGroup('School')
+  self.assertEqual([r['name'] for r in b.sidebarRows],['Personal','School'])
+  self.assertEqual(len(b.dayItems),2)
+  self.assertEqual(b.configureCalendar('English','#227799',False),'')
+  self.assertEqual(len(b.dayItems),1)
+  other=Bridge(self.store,True)
+  try:
+   self.assertEqual(other.sidebarRows,b.sidebarRows)
+   other.toggleGroup('School')
+   self.assertEqual(len(other.sidebarRows),4)
+   self.assertFalse(other.groupCalendar('Math',''))
+   self.assertFalse(other.groupCalendar('English',''))
+   self.assertEqual(len(other.sidebarRows),3)
+  finally:other.reload_timer.stop();other.reminder_timer.stop()
+ def test_work_week_excludes_weekend_only_in_week_view(self):
+  b=self.bridge
+  b.selectDate('2026-10-31')
+  b.commit([event(date='2026-10-31'),event(id='daily',repeat='daily',date='2026-10-26')])
+  self.assertEqual(len(b.weekItems),8)
+  b.setShowWeekends(False)
+  self.assertFalse(self.store.settings()['showWeekends'])
+  self.assertEqual(len(b.weekDays),5)
+  self.assertEqual([r['dayIndex'] for r in b.weekItems],list(range(5)))
+  self.assertEqual(len(b.dayItems),2)
+  b.setShowWeekends(True)
+  self.assertEqual(len(b.weekItems),8)
  def test_calendars_survive_restart_and_imported_names_are_available(self):
   b=self.bridge
   b.commit([event(),event(id='b',calendar='Office',task=True,project='Launch')])

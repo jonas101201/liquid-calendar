@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.11.1 — 2026-12-13
+
+- Fixed premature title truncation in Day and reduced excess space in cards.
+- Added collapsible sidebar groups and an optional Monday–Friday view with local preferences.
+- Aligned editor fields, clarified actions and improved Save and break controls.
+- Simplified task filters and improved typography, contrast and hover transitions.
+
 ## 0.3.11 — 2026-12-13
 
 - Added From and To fields, overnight ranges and time ranges in Quick add.

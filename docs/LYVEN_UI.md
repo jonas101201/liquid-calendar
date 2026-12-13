@@ -20,8 +20,15 @@ Use LyvenIcon with a path from Theme.paths or your own 18 × 18 SVG path. Keep a
 
 ColorButton takes a label, colors and a string value. Its chosen signal returns normalized #rrggbb. For optional overrides, enable allowReset and supply inheritedColor. An empty string clears the override. Pass animate from the app's motion preference. The popup uses GlassPopup, PopupMotion and GlassTextField.
 
+## Compact layouts
+
+- Use the available text column for card titles. Keep the action area separate and let long titles wrap to two lines. Short titles should fit without ellipses whenever the column has room.
+- Use one filled primary action per form. Keep secondary actions in **Actions** and optional fields under **Details**. Keep removal controls quiet until hover or keyboard focus.
+- Keep common filters visible and show a count on collapsed advanced filters. Collapsing a sidebar group only changes navigation. Visibility belongs to the individual calendar controls.
+- Use a 120 ms ease-out for hover feedback and disable transitions when motion is turned off.
+
 ## Calendar behavior
 
-The desktop app resolves an event's optional eventColor first, then its calendar color. Changing the calendar leaves overrides intact. Reset removes the field completely. JSON preserves entry overrides. Calendar defaults and visibility are local preferences. The standalone widget reads the entry override and otherwise uses its own category colors.
+The desktop app resolves an event's optional eventColor first, then its calendar color. Changing the calendar leaves overrides intact. Reset removes the field completely. JSON preserves entry overrides. Calendar defaults, visibility, group assignments, collapsed groups and the weekend display are local preferences. The standalone widget reads the entry override and otherwise uses its own category colors.
 
 Use From and To for timed entries. An end at or before the start falls on the following day. The stored duration remains between 5 minutes and 24 hours. Undated tasks retain a duration estimate. A double-click on a weekly block positions the editor beside the block when space permits. Compact windows center the editor if neither side fits.

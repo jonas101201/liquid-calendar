@@ -23,7 +23,7 @@ English remains the primary interface language. The language milestone introduce
 
 ## Bug-fix releases and version naming
 
-The current beta is **0.3.11**. It adds time ranges, breaks and custom colors to the local calendars introduced in 0.3.10.
+The current beta is **0.3.11.1**. It adds collapsible calendar groups, a weekday-only view and refinements to Day, Tasks and the editor.
 
 Each beta milestone can receive bug-fix releases as needed. These do not count as additional milestones in the ten-beta roadmap.
 

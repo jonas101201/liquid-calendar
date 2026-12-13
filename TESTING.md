@@ -1,5 +1,11 @@
 # Testing
 
+## 0.3.11.1
+
+228 Python tests passed for this patch.
+
+The bridge suite covers independent calendar visibility and group collapse, settings persistence and work-week filtering. The offscreen QML suite checks title truncation, five-column geometry, the calendar group editor, sidebar collapse and task filter disclosure. Check both themes at 980 × 680 and desktop width with at least one full week of timed entries.
+
 ## 0.3.11
 
 226 Python tests cover the source release, including range parsing and break persistence. The offscreen QML checks exercise custom HEX input, reset, multiple breaks, overlap validation, blank gaps and removal. Live Plasma integration still needs a desktop check.

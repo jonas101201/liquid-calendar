@@ -235,13 +235,68 @@ class Bridge(QObject):
         rows = []
         for i,(name,count) in enumerate(names.items()):
             prefs = saved.get(name,{})
-            rows.append(dict(name=name,count=count,shown=prefs.get('shown',True),
+            rows.append(dict(name=name,count=count,group=prefs.get('group',''),shown=prefs.get('shown',True),
                              color=prefs.get('color',self.calendarColors[i%len(self.calendarColors)])))
         return rows
 
+    @Property('QVariantList',notify=changed)
+    def sidebarRows(self):
+        groups = {}
+        for row in self.calendars:
+            groups.setdefault(row['group'], []).append(row)
+        collapsed = self._settings.get('collapsedGroups', [])
+        rows = []
+        for name in sorted(groups, key=str.casefold):
+            if name:
+                rows.append(dict(header=True, name=name, collapsed=name in collapsed, count=len(groups[name])))
+            if not name or name not in collapsed:
+                rows.extend(groups[name])
+        return rows
+
+    @Slot(str,str,result=str)
+    def groupCalendar(self,name,group):
+        try:
+            group = group.strip()
+            if group and (len(group)>32 or not group.isprintable()):
+                return 'Enter a group name of up to 32 printable characters.'
+            rows = self.calendars
+            for row in rows:
+                if row['name']==name:
+                    row['group'] = group
+                    self.save_calendars(rows)
+                    return ''
+            return 'Calendar no longer exists.'
+        except Exception as exc:return str(exc)
+
+    def save_view_preferences(self, **changes):
+        settings = dict(self._settings, **changes)
+        try:
+            self.store.set_settings(settings)
+        except Exception as exc:
+            self.fail(exc)
+            return
+        self._settings = settings
+        self.refresh()
+
+    @Slot(str)
+    def toggleGroup(self,name):
+        if not name or not any(c['group']==name for c in self.calendars):return
+        collapsed = set(self._settings.get('collapsedGroups', []))
+        collapsed.symmetric_difference_update([name])
+        self.save_view_preferences(collapsedGroups=sorted(collapsed))
+
+    @Property(bool,notify=changed)
+    def showWeekends(self):return self._settings.get('showWeekends', True)
+
+    @Slot(bool)
+    def setShowWeekends(self,visible):
+        self.save_view_preferences(showWeekends=visible)
+
     def save_calendars(self,rows):
-        prefs = {row['name']:dict(color=row['color'],shown=row['shown']) for row in rows}
-        settings = dict(self._settings,calendars=prefs)
+        prefs = {row['name']:dict(color=row['color'],shown=row['shown'],group=row.get('group','')) for row in rows}
+        groups = {p['group'] for p in prefs.values()}
+        collapsed = [g for g in self._settings.get('collapsedGroups', []) if g in groups]
+        settings = dict(self._settings,calendars=prefs,collapsedGroups=collapsed)
         self.store.set_settings(settings)
         self._settings = settings
         self.refresh()
@@ -417,7 +472,7 @@ class Bridge(QObject):
     def weekDays(self):
         start=self._selected-dt.timedelta(days=self._selected.weekday())
         rows=[]
-        for n in range(7):
+        for n in range(7 if self.showWeekends else 5):
             ordinal=start.toordinal()+n
             day=dt.date.fromordinal(ordinal) if dt.date(1000,1,1).toordinal()<=ordinal<=dt.date.max.toordinal() else None
             rows.append({'date':day.isoformat() if day else '', 'name':WEEKDAYS[n][:2].upper(),'number':day.day if day else '—','today':day==dt.date.today()})
@@ -425,7 +480,7 @@ class Bridge(QObject):
     @Property('QVariantList',notify=changed)
     def weekItems(self):
         start=self._selected-dt.timedelta(days=self._selected.weekday())
-        result=[v for v in instances(self.visible_events(),start,7,self._kind,self._category) if not(v['task'] and v['done'])]
+        result=[v for v in instances(self.visible_events(),start,7 if self.showWeekends else 5,self._kind,self._category) if not(v['task'] and v['done'])]
         for v in result:v['dayIndex']=(parse(v['date'])-start).days
         return self.calendar_rows(result)
     @Property('QVariantList',notify=changed)

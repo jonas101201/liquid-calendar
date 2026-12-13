@@ -612,4 +612,28 @@ find_calendar_control(win.contentItem(),'removeBreak1').clicked.emit();settle()
 edit_expr('saveButton.clicked()');settle()
 assert st.read()[0]['breaks']==[dict(offset=90,minutes=15)]
 print('Multiple custom breaks, overlap guard, blank timeline gap and removal passed.')
+b.setView('today');b.selectDate(today.isoformat())
+b.commit([e('design',title='Design workshop'),e('review',title='Project review',time='12:00')]);settle(350)
+assert expr('dayList.count')==2
+for i in range(2):
+ title=expr('dayList.itemAtIndex('+str(i)+').children.find(c=>c.toString().startsWith("QQuickRowLayout")).children[2].children[0].truncated')
+ assert not title
+b.setView('week');settle()
+expr('weekendAction.triggered()');settle()
+assert expr('weekView.timeline.dayCount===5 && Math.abs(weekView.timeline.columnWidth*5-weekView.weekHeader.width)<0.1')
+expr('weekendAction.triggered()');settle()
+assert expr('weekView.timeline.dayCount===7')
+expr('calendarManager.clicked()');settle()
+expr('calendarList.itemAtIndex(0).children.find(c=>c.objectName==="calendarGroupButton").clicked()');settle()
+assert expr('groupPopup.visible')
+expr('groupName.text="School";groupName.accepted()');settle()
+expr('calendarPopup.close()');settle()
+assert any(r.get('header') and r['name']=='School' for r in b.sidebarRows)
+expr('sidebarCalendars.itemAtIndex(planner.sidebarRows.findIndex(r=>r.header)).item.clicked()');settle()
+assert b.sidebarRows[-1]['collapsed'] and len(b.dayItems)==2
+b.setView('tasks');settle()
+assert expr('taskFilterButton.visible && !taskFilterFlow.visible')
+expr('taskFilterButton.clicked()');settle()
+assert expr('taskFilterFlow.visible')
+print('Day titles, five-day layout, group editor, collapse and task filter disclosure passed.')
 win.close();engine.deleteLater();settle();assert not logs,logs

@@ -622,7 +622,7 @@ Item {
             Label { visible:(!task.checked||scheduled.checked)&&repeatBox.currentIndex>0; text:"Editing and deleting applies to the entire series."; font.pixelSize:10; color:root.muted; Layout.fillWidth:true; wrapMode:Text.Wrap }
             RowLayout {
                 GlassButton { visible:editor.eventId!==""; text:"Delete …"; tint:root.danger; onClicked:deleteConfirm.open() }
-                GlassButton {id:editorToolsButton;visible:editor.eventId!=="";text:"More ▾";Accessible.name:"Entry actions";onClicked:editorActions.open()
+                GlassButton {id:editorToolsButton;visible:editor.eventId!=="";text:"Actions ▾";Accessible.name:"Entry actions";onClicked:editorActions.open()
                     ActionMenu {id:editorActions;parent:editorToolsButton;light:root.light;y:editorToolsButton.height+4
                         ActionMenuItem {id:duplicateButton;light:root.light;visible:editor.eventId!=="";text:"Duplicate";onTriggered:{editor.eventId="";editor.original=null;titleField.text=Array.from(titleField.text+" – Copy").slice(0,200).join("");}}
                     }
@@ -630,7 +630,15 @@ Item {
                 Item { Layout.fillWidth:true }
                 GlassButton {
                     id:saveButton
-                    text:"Save"; highlighted:true; tint:root.accentInk
+                    text:"Save"; highlighted:true; tint:Theme.onColor(root.accentInk)
+                    background: Rectangle {
+                        radius:9; color:root.accentInk
+                        opacity:saveButton.hovered ? .88 : 1
+                        Rectangle {
+                            anchors.fill:parent; anchors.margins:-3; radius:12; color:"transparent"
+                            border.width:saveButton.visualFocus?2:0; border.color:root.accentInk
+                        }
+                    }
                     onClicked: {
                         var previous=editor.original||root.events.filter(function(e){return e.id===editor.eventId;})[0];
                         var undated=task.checked&&!scheduled.checked;
