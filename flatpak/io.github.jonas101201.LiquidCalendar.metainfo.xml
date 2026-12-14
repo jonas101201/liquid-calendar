@@ -16,6 +16,9 @@
   <url type="vcs-browser">https://github.com/jonas101201/Lyven-calendar</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.11.2" date="2026-12-14" type="development">
+      <description><p>Move between days, weeks and months faster, especially with many past events. Returning to the current week reuses its layout.</p></description>
+    </release>
     <release version="0.3.11.1" date="2026-12-13" type="development">
       <description><p>Group calendars, hide weekends and read longer titles in Day. Updated task filters, editor controls and contrast.</p></description>
     </release>

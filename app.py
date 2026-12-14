@@ -132,6 +132,9 @@ class Bridge(QObject):
     createRequested=Signal('QVariantMap')
     appearanceChanged=Signal()
     aboutToRefresh=Signal()
+    eventsChanged=Signal()
+    calendarsChanged=Signal()
+    sidebarChanged=Signal()
     importStateChanged=Signal()
     changeCommitted=Signal(str)
     def __init__(self,store,smoke=False):
@@ -153,6 +156,9 @@ class Bridge(QObject):
         self._pending_attachments={}
         self._attachment_cache=None
         self._settings=store.settings()
+        self._published_events = self._events
+        self._published_calendars = self._settings.get('calendars')
+        self._published_groups = self._settings.get('collapsedGroups')
         self.smoke=smoke
         self._need_widget=FLATPAK and store.path==LEGACY_DB
         self._pending_notifications=set()
@@ -216,7 +222,23 @@ class Bridge(QObject):
             self._templates=self.store.write_template(None,base);self.refresh();self.note('Template deleted; events kept');return True
         except Exception as e:self.fail(e);return False
     def refresh(self):
-        self.aboutToRefresh.emit();self.changed.emit()
+        self.aboutToRefresh.emit()
+        # Store writes, undo and reload replace the snapshot. Navigation reuses it.
+        events_changed = self._events is not self._published_events
+        calendars = self._settings.get('calendars')
+        groups = self._settings.get('collapsedGroups')
+        calendars_changed = events_changed or calendars != self._published_calendars
+        sidebar_changed = calendars_changed or groups != self._published_groups
+        self._published_events = self._events
+        self._published_calendars = calendars
+        self._published_groups = groups
+        if calendars_changed:
+            self.calendarsChanged.emit()
+        if sidebar_changed:
+            self.sidebarChanged.emit()
+        if events_changed:
+            self.eventsChanged.emit()
+        self.changed.emit()
     def fail(self,error):self._error=str(error);self.errorChanged.emit();return ''
     def note(self,text):self._notice=text;self.noticeChanged.emit()
     def check_compatibility(self):
@@ -237,7 +259,7 @@ class Bridge(QObject):
             with log.open('ab') as output:subprocess.Popen(['plasmashell','--replace'],env=env,stdout=output,stderr=output,start_new_session=True)
             self.note("Reloading desktop calendar …")
         except Exception as e:self.fail(e)
-    @Property('QVariantList',notify=changed)
+    @Property('QVariantList',notify=eventsChanged)
     def events(self):return copy.deepcopy(self._events)
     # Keep full event snapshots for edits, reminders, backups and availability.
     # Older events implicitly belong to Personal. Imported names recreate their calendars.
@@ -246,7 +268,7 @@ class Bridge(QObject):
     @Property('QVariantList',constant=True)
     def calendarPalette(self):return self.calendarColors
 
-    @Property('QVariantList',notify=changed)
+    @Property('QVariantList',notify=calendarsChanged)
     def calendars(self):
         saved = self._settings.get('calendars',{})
         names = dict.fromkeys(['Personal',*saved],0)
@@ -260,7 +282,7 @@ class Bridge(QObject):
                              color=prefs.get('color',self.calendarColors[i%len(self.calendarColors)])))
         return rows
 
-    @Property('QVariantList',notify=changed)
+    @Property('QVariantList',notify=sidebarChanged)
     def sidebarRows(self):
         groups = {}
         for row in self.calendars:
@@ -400,7 +422,7 @@ class Bridge(QObject):
     def setTaskFilters(self,project,priority):
         if len(project)<=80 and -1<=priority<=3:
             self._project_filter=project;self._priority_filter=priority;self.refresh()
-    @Property('QVariantList',notify=changed)
+    @Property('QVariantList',notify=calendarsChanged)
     def projects(self):
         counts={}
         for e in self.visible_events():

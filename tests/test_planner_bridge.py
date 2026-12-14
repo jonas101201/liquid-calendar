@@ -17,6 +17,23 @@ class TestBridge(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.store=Store(pathlib.Path(self.temp.name)/'db.sqlite');self.bridge=Bridge(self.store,True)
  def tearDown(self):self.bridge.reload_timer.stop();self.bridge.reminder_timer.stop();self.temp.cleanup()
+ def test_navigation_keeps_event_snapshot_until_data_changes(self):
+  bridge=self.bridge
+  events=[];calendars=[];sidebar=[]
+  bridge.eventsChanged.connect(lambda:events.append(True))
+  bridge.calendarsChanged.connect(lambda:calendars.append(True))
+  bridge.sidebarChanged.connect(lambda:sidebar.append(True))
+  bridge.setView('week');bridge.navigate(1);bridge.setView('today');bridge.navigate(-1)
+  bridge.setView('search');bridge.setQuery('Demo')
+  self.assertEqual((events,calendars,sidebar),([],[],[]))
+  bridge.commit([event()])
+  self.assertEqual((len(events),len(calendars),len(sidebar)),(1,1,1))
+  bridge.configureCalendar('Personal','#ababab',False)
+  self.assertEqual((len(events),len(calendars),len(sidebar)),(1,2,2))
+  self.store.merge([event(title='External')],self.store.read())
+  bridge.reload();bridge.reload()
+  self.assertEqual((len(events),len(calendars),len(sidebar)),(2,3,3))
+  self.assertEqual(bridge.events[0]['title'],'External')
  def test_group_collapse_is_independent_of_calendar_visibility(self):
   b=self.bridge
   b.selectDate('2026-10-28')

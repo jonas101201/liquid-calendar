@@ -52,7 +52,7 @@ Item {
     property int kindFilter: 0
     readonly property bool searching: query.trim().length>0
     readonly property bool globalMode: searching || kindFilter>=2
-    readonly property var results: Cal.searchAll(displayEvents,query,categoryFilter,kindFilter,today)
+    readonly property var results: !editorOnly && globalMode ? Cal.searchAll(displayEvents,query,categoryFilter,kindFilter,today) : []
     readonly property var suggestions: searching?Cal.dateSuggestions(query,today):[]
     property var deletedEntry: null
     readonly property bool modalOpen: editor.visible||transfer.visible||options.visible||filters.visible||dateJump.visible||deleteConfirm.visible||mergeDialog.visible
@@ -72,9 +72,26 @@ Item {
     readonly property color muted:uiColors.muted
     readonly property color line:uiColors.line
     readonly property date gridStart: Cal.monday(page)
+    // Exclude unrelated history before the 42 month cells evaluate recurrence.
+    readonly property var monthEntries: {
+        var byDate = Object.create(null)
+        if (editorOnly || mode !== 0 || globalMode) return byDate
+        var previous = Cal.add(gridStart, -1)
+        var end = Cal.add(gridStart, 41)
+        var first = previous.getFullYear() < 1000 ? "1000-01-01" : Cal.key(previous)
+        var last = end.getFullYear() > 9999 ? "9999-12-31" : Cal.key(end)
+        var candidates = displayEvents.filter(function(e) {
+            return e.date && e.date <= last && (e.repeat === "none" ? e.date >= first : !e.until || e.until >= first)
+        })
+        Cal.instances(candidates, gridStart, 42, "", categoryFilter, kindFilter).forEach(function(item) {
+            if (!byDate[item.date]) byDate[item.date] = []
+            byDate[item.date].push(item)
+        })
+        return byDate
+    }
     readonly property date weekStart: Cal.monday(selected)
-    readonly property var dayItems: Cal.instances(displayEvents, selected, 1, "", categoryFilter,kindFilter)
-    readonly property var agendaItems: Cal.instances(displayEvents, selected, 90, "", categoryFilter,kindFilter)
+    readonly property var dayItems: !editorOnly && !globalMode && mode === 0 ? Cal.instances(displayEvents, selected, 1, "", categoryFilter,kindFilter) : []
+    readonly property var agendaItems: !editorOnly && !globalMode && mode === 2 ? Cal.instances(displayEvents, selected, 90, "", categoryFilter,kindFilter) : []
     property var db: null
     property bool dataReady: false
 
@@ -95,7 +112,7 @@ Item {
         try { db.transaction(function(tx) { tx.executeSql('INSERT OR REPLACE INTO state VALUES (?,?)', ['preferences', JSON.stringify({opacity:glassOpacity,accent:String(accent)})]); }); }
         catch(e) { error="Could not save settings: "+e; }
     }
-    function select(d) { if(!d||!Cal.parse(Cal.key(d)))return; selected=d; page=Cal.month(d,0); }
+    function select(d) { if(!d||!Cal.parse(Cal.key(d)))return; selected=d; if (page.getMonth()!==d.getMonth() || page.getFullYear()!==d.getFullYear()) page=Cal.month(d,0); }
     function jump(d) {
         searchInput.clear(); kindBox.currentIndex=0; mode=0; select(d);
     }
@@ -344,7 +361,7 @@ Item {
                             readonly property date day:Cal.add(root.gridStart,weekRow.index*7+index)
                             readonly property bool chosen:Cal.key(day)===Cal.key(root.selected)
                             readonly property bool now:Cal.key(day)===Cal.key(root.today)
-                            readonly property var entries:Cal.instances(root.displayEvents,day,1,"",root.categoryFilter,root.kindFilter)
+                            readonly property var entries:root.monthEntries[Cal.key(day)] || []
                             readonly property int count:entries.length
                             readonly property color eventColor:count>0?root.entryColor(entries[0].event):root.accent
                             Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:Math.max(24,Math.min(44,(root.height-400)/6))
@@ -401,7 +418,7 @@ Item {
                     id:weekDay
                     required property int index
                     readonly property date day:Cal.add(root.weekStart,index)
-                    readonly property int count:root.dayCount(day)
+                    readonly property int count: !root.editorOnly && !root.globalMode && root.mode === 1 ? root.dayCount(day) : 0
                     readonly property bool chosen:Cal.key(day)===Cal.key(root.selected)
                     Layout.fillWidth:true; Layout.preferredWidth:1; implicitHeight:60
                     text:root.dateText(day,"ddd")+"\n"+day.getDate()
@@ -432,7 +449,7 @@ Item {
             refreshSource:root.persistence;contextKey:root.mode+"|"+Cal.key(root.selected)+"|"+root.query+"|"+root.kindFilter+"|"+root.categoryFilter
             id:agenda
             Layout.fillWidth:true; Layout.fillHeight:true; Layout.minimumHeight:60; Layout.preferredHeight:root.compact?60:140; clip:true; spacing:7
-            model:root.globalMode?root.results:root.mode===2?root.agendaItems:root.mode===1?Cal.instances(root.displayEvents,root.weekStart,7,"",root.categoryFilter,root.kindFilter):root.dayItems
+            model:root.editorOnly?[]:root.globalMode?root.results:root.mode===2?root.agendaItems:root.mode===1?Cal.instances(root.displayEvents,root.weekStart,7,"",root.categoryFilter,root.kindFilter):root.dayItems
             delegate:EventCard { required property var modelData; width:agenda.width; entry:modelData; showDate:root.globalMode||root.mode!==0 }
             ScrollBar.vertical:GlassScrollBar {light:root.light;accent:root.accentInk;motionEnabled:root.motionEnabled}
             Label { visible:agenda.count===0; anchors.centerIn:parent; width:Math.max(0,parent.width-20); text:root.globalMode?"No matching entries.\nTry a different search or filter.":"Room for your plans.\nStart with + Event."; color:root.muted; horizontalAlignment:Text.AlignHCenter; font.pixelSize:root.compact?11:13; lineHeight:1.3; wrapMode:Text.Wrap; textFormat:Text.PlainText }
