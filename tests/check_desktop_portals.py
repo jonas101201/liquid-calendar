@@ -70,3 +70,26 @@ alternate_handle=False
 portal.notify('test-key','--help','Synthetic title is literal text');wait(lambda:bool(notification_results));assert notification_results==[('test-key',True,'')]
 assert notifications==[('test-key',{'title':'--help','body':'Synthetic title is literal text'})],notifications
 print('Private D-Bus portal: autostart enable/disable/timeout cancellation and alternative handles, asynchronous notification and literal title passed.')
+
+# The native app probes the same Plasma interface on every distribution.
+from app import plasma_widget_active
+from unittest.mock import patch
+
+class PlasmaShell(QObject):
+    status = 'true'
+    @Slot(str, result=str)
+    def evaluateScript(self, script):
+        assert 'org.jonas.liquidglass.calendar' in script
+        return self.status
+
+shell = PlasmaShell()
+with patch('app.Path.exists', return_value=True):
+    assert not plasma_widget_active()
+    assert bus.registerService('org.kde.plasmashell')
+    assert bus.registerObject('/PlasmaShell', 'org.kde.PlasmaShell', shell, QDBusConnection.ExportAllSlots)
+    assert plasma_widget_active()
+    shell.status = 'false\n'
+    assert not plasma_widget_active()
+    shell.status = 'unexpected'
+    assert plasma_widget_active()
+print('Plasma widget detection passed with absent service, active/inactive widget and malformed response.')

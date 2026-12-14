@@ -1,5 +1,7 @@
 # Lyven Calendar Flatpak beta
 
+The KDE runtime supplies Qt libraries inside the package. The app works independently of the desktop environment. The optional Plasma 6 widget is distributed separately with the native installer.
+
 Application ID: `io.github.jonas101201.LiquidCalendar`. The current package uses KDE Platform 6.10 and PySide BaseApp 6.10. The native pip requirements remain separate; this BaseApp currently supplies PySide 6.10.3 and Python 3.13.
 
 ## Install the local bundle

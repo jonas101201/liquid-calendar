@@ -1,6 +1,8 @@
 # Lyven Calendar · Beta
 
-A local desktop calendar and task planner for **Fedora Linux / KDE Plasma 6**. English interface, no account required.
+**Lyven Calendar is a local-first calendar and task planner for Linux.** Organize events across multiple calendars, schedule tasks and set reminders offline. Your data stays on your device. The interface is in English and no account is required.
+
+[Linux installation guide](docs/LINUX.md) · [Flatpak](flatpak/README.md) · [Tested environments](TESTING.md#linux-installation-checks)
 
 **Current beta: 0.3.11.1** · Released **2026-12-13** · **GPL-3.0-or-later**
 
@@ -53,13 +55,19 @@ See the [changelog](CHANGELOG.md) for earlier releases.
 
 The [roadmap](ROADMAP.md#local-planning-from-040-to-050) covers flexible tasks, daily scheduling, rescheduling, focus mode and weekly planning. These features are planned for 0.4.0 through 0.5.0.
 
+## Linux compatibility
+
+The desktop app runs independently of KDE Plasma. Only the optional widget requires **KDE Plasma 6**.
+
+Native installation and startup checks on x86_64 passed on Ubuntu 24.04 (X11 and Wayland), Fedora 43 and Arch Linux (X11), and Debian 13 (offscreen). These checks used virtual displays or offscreen rendering. A user also confirmed Bazzite. See the [test matrix](TESTING.md#linux-installation-checks) for details and limits.
+
 ## Flatpak beta
 
 A separate Flatpak bundle is included in the release; build sources are also provided. It uses sandbox-local data and desktop portals for reminders/autostart; existing calendars can be imported through JSON. See [Flatpak installation and build instructions](flatpak/README.md). This does not replace the native installer or publish a Flathub listing.
 
 ## Install
 
-Requirements: Fedora/KDE Plasma 6, **Python 3.10–3.14**, venv/pip support, network access to PyPI and the system Qt platform libraries. `notify-send` is needed for notifications. Other systems are not validated.
+Native installs require **Python 3.10–3.14**, venv/pip, access to PyPI and the system Qt platform libraries. See the [Linux installation guide](docs/LINUX.md) for Ubuntu, Debian, Fedora and Arch packages. Native notifications use `notify-send`.
 
 Download a source archive from the [0.3.11.1 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1), extract it and open a terminal in its folder:
 
@@ -77,7 +85,7 @@ No sudo is needed. The installer creates a per-user virtual environment with pin
 
 After an update, quit the old app using **Ctrl+Q** and reopen it. Add **Lyven Calendar (Beta)** through Plasma's widget picker if installed. An active widget must support sharing protocol 3 for selected-weekday repeats. If an old widget is active, use **Connect** when prompted; this briefly reloads the desktop and panels.
 
-**Beta scope:** Fedora/KDE Plasma is the target. See [known limitations](KNOWN_ISSUES.md) and [testing details](TESTING.md) for supported behavior and validation scope.
+Tray support and reminder delivery depend on your desktop session. If your desktop has no system tray, keep the app open for reminders. See [known limitations](KNOWN_ISSUES.md).
 
 ## Use
 

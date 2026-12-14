@@ -7,7 +7,12 @@ labels: bug
 
 Check [known issues](https://github.com/jonas101201/Lyven-calendar/blob/main/KNOWN_ISSUES.md) before reporting. Include your exact beta version.
 
-**Version / OS / Plasma / Python**
+**Environment**
+- Lyven version and installation method (native or Flatpak)
+- Linux distribution and version
+- Desktop environment and version, Wayland or X11
+- Python version for native installs
+- Plasma widget version if relevant
 
 **Steps to reproduce**
 1.

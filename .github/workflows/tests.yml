@@ -36,4 +36,9 @@ jobs:
       - run: LIQUID_PORTAL_TEST_BUS=1 dbus-run-session -- python tests/check_desktop_portals.py
       - run: python tests/check_widget_editor.py
       - run: python app.py --smoke-test
+      - name: Check the native installer and X11 launcher
+        if: matrix.python == '3.12'
+        run: |
+          sudo apt-get install -y xvfb xauth libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxkbcommon-x11-0
+          QT_QPA_PLATFORM=xcb xvfb-run -a bash tests/check_linux_install.sh
       - run: node tests/test-calendar.cjs && node tests/test-search.cjs && node tests/test-undated.cjs && node tests/test-widget-sharing.cjs && node tests/test-english.cjs && node tests/test-task-completion.cjs && node tests/test-task-organization.cjs && node tests/test-weekdays.cjs
