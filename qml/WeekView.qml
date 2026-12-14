@@ -154,14 +154,16 @@ Item {
                 }
                 Canvas {
                     id:linkConnections;objectName:"linkedEventConnections";anchors.fill:parent;z:2
+                    visible: records.some(function(e) { return !e.allDay && !e.nested && !e.hasNested && !!e.event.groupId })
+                    onVisibleChanged: if (visible) requestPaint()
                     property var records:week.records
                     property real columnWidth:timeline.columnWidth
                     property color connectionColor:week.accent
-                    onRecordsChanged:requestPaint()
-                    onColumnWidthChanged:requestPaint()
-                    onConnectionColorChanged:requestPaint()
-                    onWidthChanged:requestPaint()
-                    onHeightChanged:requestPaint()
+                    onRecordsChanged:if (visible) requestPaint()
+                    onColumnWidthChanged:if (visible) requestPaint()
+                    onConnectionColorChanged:if (visible) requestPaint()
+                    onWidthChanged:if (visible) requestPaint()
+                    onHeightChanged:if (visible) requestPaint()
                     onPaint: {
                         var ctx=getContext("2d");ctx.reset();ctx.clearRect(0,0,width,height);
                         ctx.strokeStyle=connectionColor;ctx.lineWidth=2;ctx.globalAlpha=.65;

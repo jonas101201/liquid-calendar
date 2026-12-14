@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.11.2 — 2026-12-14
+
+- Reduced navigation delays by avoiding redundant event transfers and recalculation of hidden views.
+- Reused the most recent week layout and limited recurrence calculations to relevant dates.
+- Improved native Linux installation checks and detection of the optional Plasma widget.
+
 ## 0.3.11.1 — 2026-12-13
 
 - Fixed premature title truncation in Day and reduced excess space in cards.

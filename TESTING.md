@@ -1,5 +1,9 @@
 # Testing
 
+## 0.3.11.2
+
+The bridge and QML tests cover event notifications during navigation, reuse of the current week and refresh after external edits. For a manual check, switch between Day, Week and Month with recurring entries and breaks. Edit a recurring entry while Week is hidden and confirm the new time and gaps appear when returning to Week.
+
 ## 0.3.11.1
 
 228 Python tests passed for this patch.

@@ -1,6 +1,6 @@
 # Known issues and beta limitations
 
-Applies to **Lyven Calendar 0.3.11.1** (beta prerelease). Last updated: **2026-12-13**.
+Applies to **Lyven Calendar 0.3.11.2** (beta prerelease). Last updated: **2026-12-14**.
 
 This page distinguishes current limitations from issues fixed in earlier beta versions. It is not a guarantee that the beta is free of bugs.
 

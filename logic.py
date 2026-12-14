@@ -158,13 +158,19 @@ def occurrence(e,day):
 
 def instances(events,start,days,kind='all',category=-1):
     result=[]
-    # Split timed occurrences at midnight; include carry-in from the preceding day.
+    if days <= 0:return result
+    # Filter once for the whole window, retaining the previous day for overnight events.
+    first = dt.date.fromordinal(max(1, start.toordinal()-1)).isoformat()
+    last = dt.date.fromordinal(min(dt.date.max.toordinal(), start.toordinal()+days-1)).isoformat()
+    candidates = [e for e in events if e['date'] and e['date'] <= last
+                  and (e['date'] >= first if e['repeat']=='none' else not e['until'] or e['until'] >= first)
+                  and (category<0 or e['category']==category) and kind_matches(e,kind)]
     for n in range(-1,days):
         ordinal=start.toordinal()+n
         if not 1<=ordinal<=dt.date.max.toordinal():continue
         day=dt.date.fromordinal(ordinal)
-        for e in events:
-            if not ((category<0 or e['category']==category) and kind_matches(e,kind) and occurs(e,day)):continue
+        for e in candidates:
+            if not occurs(e,day):continue
             v=occurrence(e,day)
             if n>=0:
                 v['segmentMinutes']=min(e['minutes'],1440-v['start'])

@@ -1,22 +1,16 @@
-# Lyven Calendar 0.3.11.1 · Beta
+# Lyven Calendar 0.3.11.2 · Beta
 
-## A clearer day and week
+## Faster calendar navigation
 
-Day cards now use the available width for titles and take up less space. Week has larger time labels and stronger contrast in light and dark themes. Choose **••• → Hide weekends** for a Monday–Friday view. Weekend entries remain in your calendar.
+Switching days, weeks and months takes less work, especially in calendars with many past events. Lyven now skips hidden views and limits recurring event calculations to the dates needed on screen.
 
-## Organize calendars and tasks
-
-- Open **My calendars** and choose **+ Group** next to a calendar. Collapse the group to shorten the sidebar while keeping its events visible.
-- In Tasks, expand **Filters** to refine the list by category, project, priority or schedule. A count shows how many filters are active.
-- In the editor, **Details** reveals optional fields and **Actions** contains commands. The aligned date and calendar fields, quieter break controls and highlighted Save button make editing easier.
-
-Group assignments, collapsed groups and the weekend preference stay on this device. Hover transitions follow the motion setting.
+When you open Day or Month and return to the same week, Lyven reuses its layout. Changes to events, calendar visibility or filters refresh the week, including edits from the Plasma widget.
 
 ## Install or update
 
 Back up your calendar first. Quit the old app with **Ctrl+Q** and use the same installation type to keep your data location. Existing app IDs and storage paths are unchanged.
 
 - **Native Linux** — Extract a source archive and run `python3 installieren.py`. Use `python3 installieren.py --with-widget` to update the optional KDE Plasma 6 widget too.
-- **Flatpak x86_64** — From the download directory run `flatpak install --user ./lyven-calendar-0.3.11.1-x86_64.flatpak`. The sandbox has a separate database. See the [Flatpak guide](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/flatpak/README.md).
+- **Flatpak x86_64** — From the download directory run `flatpak install --user --or-update ./lyven-calendar-0.3.11.2-x86_64.flatpak`. The sandbox has a separate database. See the [Flatpak guide](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.2/flatpak/README.md).
 
-This local-first beta has no cloud sync. JSON import skips existing IDs. Older versions may not understand templates with breaks. See [known issues](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/KNOWN_ISSUES.md) before downgrading.
+This local-first beta has no cloud sync. JSON import skips existing IDs. Older versions may not understand templates with breaks. See [known issues](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.2/KNOWN_ISSUES.md) before downgrading.

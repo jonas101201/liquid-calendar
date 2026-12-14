@@ -4,13 +4,17 @@
 
 [Linux installation guide](docs/LINUX.md) · [Flatpak](flatpak/README.md) · [Tested environments](TESTING.md#linux-installation-checks)
 
-**Current beta: 0.3.11.1** · Released **2026-12-13** · **GPL-3.0-or-later**
+**Current beta: 0.3.11.2** · Released **2026-12-14** · **GPL-3.0-or-later**
 
-[Download 0.3.11.1](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
+[Download 0.3.11.2](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.2) · [Release notes](RELEASE_NOTES.md) · [Known issues](KNOWN_ISSUES.md) · [Roadmap](ROADMAP.md)
 
 ![Today view with synthetic example data](docs/screenshots/today.png)
 
-## New in 0.3.11.1
+## New in 0.3.11.2
+
+Move between days, weeks and months faster. Lyven skips hidden views and reuses the current week when you switch back to it. [Release notes](RELEASE_NOTES.md)
+
+## Calendar groups and view options
 
 - In **My calendars**, choose **+ Group** beside an existing calendar. Type a group name or choose one from the list. Click the group heading in the sidebar to collapse it. This keeps events visible. Choose **Ungroup** to move a calendar back to the main list.
 - In Week, open **••• → Hide weekends** to show Monday through Friday. Use **Show weekends** to restore the full week. This affects Week only. The app remembers both sidebar and week preferences locally.
@@ -69,7 +73,7 @@ A separate Flatpak bundle is included in the release; build sources are also pro
 
 Native installs require **Python 3.10–3.14**, venv/pip, access to PyPI and the system Qt platform libraries. See the [Linux installation guide](docs/LINUX.md) for Ubuntu, Debian, Fedora and Arch packages. Native notifications use `notify-send`.
 
-Download a source archive from the [0.3.11.1 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1), extract it and open a terminal in its folder:
+Download a source archive from the [0.3.11.2 release](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.2), extract it and open a terminal in its folder:
 
 ```bash
 python3 installieren.py

@@ -63,10 +63,13 @@ ApplicationWindow {
     function checklistKey(record){return (record.event.seriesId||record.id)+"|"+(record.event.originalDate||record.occurrenceDate||"");}
     property date clockNow:new Date()
     Timer {interval:60000;running:true;repeat:true;onTriggered:win.clockNow=new Date()}
+    // A hidden view must not request or marshal its Python records.
+    readonly property var dayRows: planner.view === "today" ? planner.dayItems : []
+    readonly property var openTasks: planner.view === "today" ? planner.tasks : []
     readonly property var nextAppointment: {
         var now=Qt.formatDateTime(clockNow,"yyyy-MM-dd");
         var time=Qt.formatDateTime(clockNow,"HH:mm");
-        var items=planner.dayItems.filter(function(e){return !e.allDay&&!(e.task&&e.done)&&(planner.selected!==now||e.time>=time);});
+        var items=win.dayRows.filter(function(e){return !e.allDay&&!(e.task&&e.done)&&(planner.selected!==now||e.time>=time);});
         return items.length?items[0]:null;
     }
     property bool quitAfterImport:false
@@ -887,7 +890,7 @@ ApplicationWindow {
             Label {
                 visible:planner.view==="today"&&planner.conflictCount>0
                 Layout.leftMargin:16
-                text:planner.conflictCount+" entries overlap"
+                text:visible ? planner.conflictCount+" entries overlap" : ""
                 color:win.danger
                 font.pixelSize:14
             }
@@ -917,7 +920,7 @@ ApplicationWindow {
                         Layout.fillWidth:true;Layout.fillHeight:true;Layout.preferredWidth:600;Layout.minimumHeight:200;Layout.preferredHeight:500
                         ColumnLayout {
                             anchors.fill:parent;anchors.margins:16;spacing:12
-                            RowLayout {Layout.fillWidth:true;Label {Layout.fillWidth:true;text:"Your day";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink} Label {text:planner.dayItems.length+(planner.dayItems.length===1?" entry":" entries");color:win.muted;font.pixelSize:Theme.type.caption}}
+                            RowLayout {Layout.fillWidth:true;Label {Layout.fillWidth:true;text:"Your day";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink} Label {text:win.dayRows.length+(win.dayRows.length===1?" entry":" entries");color:win.muted;font.pixelSize:Theme.type.caption}}
                             Rectangle {
                                 visible:win.nextAppointment!==null
                                 Layout.fillWidth:true;implicitHeight:74;radius:8
@@ -932,18 +935,18 @@ ApplicationWindow {
                                     Action {text:"Open";onClicked:planner.edit(win.nextAppointment.id,win.nextAppointment.occurrenceDate,true)}
                                 }
                             }
-                            RefreshListView {refreshSource:planner;contextKey:planner.view+"|"+planner.selected;id:dayList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.dayItems;delegate:Entry {required property var modelData;record:modelData;width:dayList.width} ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled} Label {anchors.centerIn:parent;width:parent.width-20;text:"Nothing planned yet.\nMake room for your next steps.";visible:dayList.count===0;color:win.muted;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;lineHeight:1.5}}
+                            RefreshListView {refreshSource:planner;contextKey:planner.view+"|"+planner.selected;id:dayList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:win.dayRows;delegate:Entry {required property var modelData;record:modelData;width:dayList.width} ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled} Label {anchors.centerIn:parent;width:parent.width-20;text:"Nothing planned yet.\nMake room for your next steps.";visible:dayList.count===0;color:win.muted;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;lineHeight:1.5}}
                         }
                     }
                     Surface {
-                        Layout.fillWidth:true;Layout.fillHeight:false;Layout.alignment:Qt.AlignTop;Layout.preferredWidth:320;Layout.minimumWidth:300;Layout.maximumWidth:360;Layout.minimumHeight:240;Layout.preferredHeight:Math.max(260,Math.min(500,160+planner.tasks.length*104))
+                        Layout.fillWidth:true;Layout.fillHeight:false;Layout.alignment:Qt.AlignTop;Layout.preferredWidth:320;Layout.minimumWidth:300;Layout.maximumWidth:360;Layout.minimumHeight:240;Layout.preferredHeight:Math.max(260,Math.min(500,160+win.openTasks.length*104))
                         ColumnLayout {
                             anchors.fill:parent;anchors.margins:16;spacing:10
                             Label {text:"Open tasks";font.pixelSize:18;font.weight:Font.DemiBold;color:win.ink}
-                            Action {Layout.fillWidth:true;text:"View all tasks ("+planner.tasks.length+")";onClicked:planner.setView("tasks")}
+                            Action {Layout.fillWidth:true;text:"View all tasks ("+win.openTasks.length+")";onClicked:planner.setView("tasks")}
                             RefreshListView {
                                 refreshSource:planner;contextKey:"quickTasks"
-                                id:quickTasks;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.tasks.slice(0,3)
+                                id:quickTasks;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:win.openTasks.slice(0,3)
                                 delegate:Item {
                                     required property var modelData;width:quickTasks.width;implicitHeight:104
                                     Rectangle {x:0;y:8;width:3;height:26;radius:1;color:modelData.calendarColor||(win.neutral?win.muted:modelData.color)}
@@ -972,7 +975,7 @@ ApplicationWindow {
                             Repeater {model:[7,14,30];delegate:Action {required property int modelData;text:modelData+" days";primary:planner.agendaDays===modelData;onClicked:planner.setAgendaDays(modelData)}}
                         }
                         Label {Layout.fillWidth:true;text:"Events and scheduled tasks · completed tasks hidden";color:win.muted;font.pixelSize:13;wrapMode:Text.Wrap}
-                        RefreshListView {refreshSource:planner;contextKey:planner.view+"|"+planner.selected+"|"+planner.agendaDays;id:agendaList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:4;model:planner.agendaItems
+                        RefreshListView {refreshSource:planner;contextKey:planner.view+"|"+planner.selected+"|"+planner.agendaDays;id:agendaList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:4;model:planner.view==="agenda"?planner.agendaItems:[]
                             section.property:"date";section.criteria:ViewSection.FullString
                             section.delegate:Label {required property string section;width:agendaList.width;height:36;verticalAlignment:Text.AlignVCenter;text:win.dateValue(section).toLocaleDateString(Qt.locale("en_GB"),"dddd, dd MMMM yyyy");color:win.accent;font.pixelSize:13;font.weight:Font.DemiBold}
                             delegate:Entry {required property var modelData;width:agendaList.width;record:modelData}
@@ -986,8 +989,25 @@ ApplicationWindow {
                     WeekView {
                         id:weekView
                         anchors.fill:parent
-                        days:planner.weekDays
-                        records:planner.weekItems
+                        // Keep just the last week mounted while switching views.
+                        days: []
+                        records: []
+                        property string loadedWeek: ""
+                        function syncWeek() {
+                            if (planner.view !== "week") return
+                            var monday = Cal.key(Cal.monday(win.dateValue(planner.selected)))
+                            var key = [monday, planner.showWeekends, planner.category, planner.kind].join("|")
+                            if (key === loadedWeek) return
+                            days = planner.weekDays
+                            records = planner.weekItems
+                            loadedWeek = key
+                        }
+                        Component.onCompleted: syncWeek()
+                        Connections {
+                            target: planner
+                            function onCalendarsChanged() { weekView.loadedWeek = "" }
+                            function onChanged() { weekView.syncWeek() }
+                        }
                         selectedDate:planner.selected
                         groupFor:function(record) { return win.groupFor(record); }
                         light:win.light
@@ -1083,7 +1103,7 @@ ApplicationWindow {
                                         ActionMenuItem {light:win.light;accent:win.accent;text:"Shortest duration first";checkable:true;checked:planner.taskOrder==="duration";onTriggered:planner.setTaskOrder("duration")}
                                     }
                                 }
-                                Label {text:planner.results.length+(planner.view==="tasks"?" tasks":" results");color:win.muted;font.pixelSize:Theme.type.caption;leftPadding:6}
+                                Label {text:resultList.count+(planner.view==="tasks"?" tasks":" results");color:win.muted;font.pixelSize:Theme.type.caption;leftPadding:6}
                             }
                         }
                         RowLayout {
@@ -1093,7 +1113,7 @@ ApplicationWindow {
                             Item {Layout.fillWidth:true}
                         }
                         Label {visible:planner.view!=="tasks";text:"Search all months and years · includes projects and checklist steps";Layout.fillWidth:true;wrapMode:Text.Wrap;color:win.muted;font.pixelSize:Theme.type.caption}
-                        RefreshListView {refreshSource:planner;contextKey:[planner.view,planner.query,planner.kind,planner.category,planner.projectFilter,planner.priorityFilter,planner.taskOrder,planner.planningFilter].join("|");id:resultList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.view==="tasks"?planner.results.filter(function(e){return e.task;}):planner.results;delegate:Entry {required property var modelData;width:resultList.width;record:modelData;showDate:true} ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled} Label {anchors.centerIn:parent;text:"No matching entries.";color:win.muted;visible:resultList.count===0}}
+                        RefreshListView {refreshSource:planner;contextKey:[planner.view,planner.query,planner.kind,planner.category,planner.projectFilter,planner.priorityFilter,planner.taskOrder,planner.planningFilter].join("|");id:resultList;Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:8;model:planner.view==="tasks"||planner.view==="search"?planner.results:[];delegate:Entry {required property var modelData;width:resultList.width;record:modelData;showDate:true} ScrollBar.vertical:GlassScrollBar {light:win.light;accent:win.accent;motionEnabled:win.motionEnabled} Label {anchors.centerIn:parent;text:"No matching entries.";color:win.muted;visible:resultList.count===0}}
                     }
                 }
                 Surface {
@@ -1266,6 +1286,13 @@ ApplicationWindow {
         }
         function onEditRequested(event){editorSurface.openEvent(event);}
         function onCreateRequested(event){editorSurface.openDraft(event);}
-        function onChanged(){if(win.calendarVisible||planner.view==="today")win.calendarPresentation=planner.view;if(!editorSurface.modalOpen){editorSurface.events=planner.events;if(Qt.formatDateTime(editorSurface.selected,"yyyy-MM-dd")!==planner.selected)editorSurface.select(win.dateValue(planner.selected));}}
+        function onEventsChanged() {
+            if (!editorSurface.modalOpen) editorSurface.events = planner.events
+        }
+        function onChanged() {
+            if (win.calendarVisible || planner.view === "today") win.calendarPresentation = planner.view
+            if (!editorSurface.modalOpen && Cal.key(editorSurface.selected) !== planner.selected)
+                editorSurface.select(win.dateValue(planner.selected))
+        }
     }
 }

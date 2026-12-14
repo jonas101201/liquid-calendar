@@ -1,6 +1,6 @@
 # Lyven Calendar Roadmap
 
-**Current beta** [0.3.11.1](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1) · **Updated** 2026-12-14
+**Current beta** [0.3.11.2](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.2) · **Updated** 2026-12-14
 
 Lyven’s next goal is to turn a list of tasks into a realistic day or week. Planning will run locally, without an account, cloud service or generative AI. The milestones below describe intended behavior. Dates and priorities may change with testing and feedback.
 
