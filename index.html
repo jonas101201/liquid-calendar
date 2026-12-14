@@ -11,11 +11,11 @@
 <meta property="og:image" content="https://jonas101201.github.io/Lyven-calendar/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="calendar.svg">
-<link rel="stylesheet" href="style.css?v=motion2">
+<link rel="stylesheet" href="style.css?v=roadmap1">
 <body>
 <header>
 <a class="brand" href="./"><img src="calendar.svg" width="38" alt="">Lyven Calendar</a>
-<nav><a href="#views">Views</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
+<nav><a href="#views">Views</a><a href="#features">Features</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a></nav>
 <a class="git" href="https://github.com/jonas101201/Lyven-calendar" aria-label="GitHub">
 <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .21.15.46.55.38A8 8 0 008 0Z"/></svg>GitHub</a>
 </header>
@@ -41,6 +41,49 @@
 <article><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 0v11m6-11v11"/></svg><h3>Shift your schedule</h3>Drag a meeting to a new slot and its breaks move with it. Hide weekends to focus on the workweek.</article>
 <article><svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-5m3 3h9M3 16l2 2 4-5m3 3h9"/></svg><h3>Keep a running list</h3>Save tasks without a due date. When you’re ready to plan, filter by project, priority or category.</article>
 </div></section>
+<section id="roadmap" aria-labelledby="map-title">
+<div class="map-head"><h2 id="map-title">Roadmap</h2><a href="https://github.com/jonas101201/Lyven-calendar/blob/main/ROADMAP.md">Full roadmap on GitHub</a></div>
+<p>Today, Find time suggests a slot for one task. Next, Lyven will help you plan a whole day, right on your device.</p>
+<div class="track">
+<details class="shipped">
+<summary><span>Released</span>Calendar essentials <code>0.1–0.3</code></summary>
+<ul>
+<li><strong>0.1</strong>Calendar, tasks and agenda with local storage.</li>
+<li><strong>0.2</strong>Projects, priorities and checklists.</li>
+<li><strong>0.3</strong>Quick add, templates, calendar groups and breaks inside events.</li>
+</ul></details>
+<details open class="next">
+<summary><span>Up next</span>Plan my day <code>0.4</code></summary>
+<div class="plan">
+<ul>
+<li><strong>0.4.0</strong>Set deadlines, working hours and breaks. Choose which tasks can split into shorter sessions.</li>
+<li><strong>0.4.1</strong>Preview a day, adjust it and see what didn’t fit before applying it.</li>
+<li><strong>0.4.2</strong>Reschedule unfinished work. Automatic changes require your permission.</li>
+<li><strong>0.4.3</strong>Start a focus timer and carry unfinished work into the next plan.</li>
+</ul>
+<figure><figcaption>Example plan <span>90 min of study</span></figcaption>
+<div>14:30 <span>Class ends</span></div>
+<div class="slot">15:30 <span>Study · 45 min</span></div>
+<div>16:15 <span>Break · 15 min</span></div>
+<div class="slot">16:30 <span>Study · 45 min</span></div>
+</figure>
+</div></details>
+<details class="planned">
+<summary><span>Planned</span>Plan my week <code>0.5</code></summary>
+<p>Spread tasks across the days you choose. Review the week before committing and spot days when there isn’t enough time to meet a deadline.</p>
+</details>
+<details class="later">
+<summary><span>Later</span>Beyond planning <code>0.6–0.10</code></summary>
+<ul>
+<li><strong>0.6</strong>Preview ICS imports and catch duplicate events.</li>
+<li><strong>0.7</strong>Snooze reminders and set several alerts for one event.</li>
+<li><strong>0.8</strong>Sync calendars with CalDAV and resolve conflicting edits.</li>
+<li><strong>0.9</strong>Navigate by keyboard, adjust contrast and lay the groundwork for translations.</li>
+<li><strong>0.10</strong>Prepare for 1.0 with backup restoration, update improvements and wider testing.</li>
+</ul></details>
+</div>
+<small>Plans may change as testing continues. <a href="https://github.com/jonas101201/Lyven-calendar/issues">Share feedback</a></small>
+</section>
 <section id="faq"><h2>Common questions</h2>
 <details><summary>How do I install Lyven Calendar?</summary>Download the x86_64 Flatpak and open it in KDE Discover. For terminal commands, see the <a href="https://github.com/jonas101201/Lyven-calendar/blob/main/flatpak/README.md">installation guide</a>. You can also download the <a href="https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1">source archive</a>.</details>
 <details><summary>Which languages does Lyven support?</summary>The current beta uses English for both the interface and Quick add.</details>
