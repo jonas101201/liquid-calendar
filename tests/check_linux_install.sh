@@ -15,6 +15,10 @@ launcher="$HOME/.local/share/liquid-glass-planner/launch.sh"
 entry="$XDG_DATA_HOME/applications/org.jonas.liquidcalendar.desktop"
 grep -Fx "Exec=\"$launcher\"" "$entry"
 test "$("$launcher" --version)" = "Lyven Calendar $(cat VERSION)"
+if [[ "$QT_QPA_PLATFORM" == xcb ]]; then
+    python_bin="$(dirname "$launcher")/.venvs/$(cat VERSION)/bin/python"
+    "$python_bin" -c 'import ctypes, pathlib, PySide6; ctypes.CDLL(str(pathlib.Path(PySide6.__file__).parent / "Qt/plugins/platforms/libqxcb.so"))'
+fi
 "$launcher" --smoke-test --screenshot "$sandbox/calendar.png"
 test -s "$sandbox/calendar.png"
 echo "Installed app rendered on $QT_QPA_PLATFORM."

@@ -15,7 +15,7 @@ These are package names for typical x86_64 desktop installations. Many will alre
 ### Ubuntu 24.04 and Debian 13
 
 ```bash
-sudo apt install python3-venv libglib2.0-0t64 libdbus-1-3 libegl1 libgl1 libopengl0 libfontconfig1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xkb1 libxcb-render-util0 libnotify-bin
+sudo apt install python3-venv libglib2.0-0t64 libdbus-1-3 libegl1 libgl1 libopengl0 libfontconfig1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-randr0 libxcb-xfixes0 libxcb-sync1 libx11-xcb1 libxcb-xkb1 libxcb-render-util0 libnotify-bin
 ```
 
 For Wayland, also check `libwayland-client0`, `libwayland-cursor0` and `libwayland-egl1`.
