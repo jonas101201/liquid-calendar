@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyven Calendar – Kalender und Aufgaben für Fedora Linux</title>
+<meta name="description" content="Plane Termine und Aufgaben lokal auf deinem Linux-Desktop. Lyven Calendar für Fedora mit KDE Plasma 6 ist Open Source und funktioniert ohne Konto.">
+<meta property="og:title" content="Lyven Calendar – Dein Tag. Dein Rhythmus.">
+<meta property="og:description" content="Dein lokaler Kalender für Fedora Linux und KDE Plasma 6.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonas101201.github.io/Lyven-calendar/">
+<meta property="og:image" content="https://jonas101201.github.io/Lyven-calendar/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="calendar.svg">
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+<a class="brand" href="./"><img src="calendar.svg" width="38" alt="">Lyven Calendar</a>
+<nav><a href="#ansichten">Ansichten</a><a href="#funktionen">Funktionen</a><a href="#faq">FAQ</a></nav>
+<a class="git" href="https://github.com/jonas101201/Lyven-calendar" aria-label="GitHub">
+<svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49v2.19c0 .21.15.46.55.38A8 8 0 008 0Z"/></svg>GitHub</a>
+</header>
+<main>
+<section class="hero">
+<svg id="waves" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+<a class="badge" href="https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1">Beta 0.3.11.1 <span>·</span> Was ist neu? →</a>
+<h1>Dein Tag. <em>Dein Rhythmus.</em></h1>
+<p>Termine und Aufgaben an einem Ort. Direkt auf deinem<br class="wide"> Linux-Desktop, lokal gespeichert und ohne Konto.</p>
+<div class="actions"><a class="primary" href="https://github.com/jonas101201/Lyven-calendar/releases/download/v0.3.11.1/lyven-calendar-0.3.11.1-x86_64.flatpak"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Flatpak laden</a><a class="secondary" href="#ansichten">App erkunden ↓</a></div>
+<small>Fedora Linux · KDE Plasma 6 · x86_64</small>
+<div id="ansichten">
+<div class="switch" role="group" aria-label="App-Ansicht">
+<button aria-pressed="true" data-view="today">Heute</button><button aria-pressed="false" data-view="week">Woche</button><button aria-pressed="false" data-view="agenda">Agenda</button><button aria-pressed="false" data-view="tasks">Aufgaben</button>
+</div>
+<a class="screen" href="today.png" target="_blank"><img src="today.png" alt="Heute in Lyven Calendar vergrößern"></a>
+</div>
+</section>
+<section id="funktionen">
+<h2>Was steht <em>an?</em></h2>
+<div class="cards">
+<article><h3>Termine eintragen</h3>Tippe <code>tomorrow 07:45-11:00 Workshop</code> in die Schnelleingabe. Lyven füllt Datum und Uhrzeit für dich aus.</article>
+<article><h3>Die Woche planen</h3>Verschiebe Termine mit der Maus. Eingetragene Pausen wandern mit. Für eine kürzere Woche blendest du das Wochenende aus.</article>
+<article><h3>Aufgaben sortieren</h3>Sammle Ideen ohne festen Termin und plane sie später ein. Filtere deine Liste nach Projekt, Priorität oder Kategorie.</article>
+</div></section>
+<section id="faq"><h2>Häufige <em>Fragen</em></h2>
+<details><summary>Wie installiere ich Lyven Calendar?</summary>Lade das Flatpak für x86_64 herunter und öffne es mit KDE Discover. Die <a href="https://github.com/jonas101201/Lyven-calendar/blob/main/flatpak/README.md">Installationsanleitung</a> beschreibt die Schritte im Terminal. Alternativ gibt es ein <a href="https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1">Quellarchiv</a>.</details>
+<details><summary>Ist die App auf Deutsch verfügbar?</summary>Die aktuelle Beta hat eine englische Oberfläche. Auch die Schnelleingabe verwendet englische Begriffe.</details>
+<details><summary>Wo liegen meine Daten?</summary>Lyven speichert deine Daten lokal und erstellt täglich Sicherungen. Für einen Umzug kannst du ein JSON-Backup exportieren und auf dem neuen Gerät einlesen.</details>
+<details><summary>Was kostet Lyven Calendar?</summary>Lyven ist kostenlos und steht unter der GPL-3.0-or-later. Du kannst den Quellcode auf GitHub einsehen.</details></section>
+</main>
+<footer>Lyven Calendar <a href="https://github.com/jonas101201/Lyven-calendar/issues">Fehler melden</a></footer>
+<script src="site.js"></script>
+</body></html>
