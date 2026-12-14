@@ -15,7 +15,7 @@ nav{display:flex;gap:36px;position:absolute;left:50%;transform:translateX(-50%);
 .badge,.switch{width:fit-content;margin:auto;border-radius:12px}
 .badge{padding:5px 14px;color:#f6f6f6;background:#222222;font-size:14px;border-color:#353535;gap:9px}
 .badge:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
-h1,h2{font-size:clamp(54px,5.8vw,88px);line-height:1.04;letter-spacing:-.05em;margin:28px 0 18px}
+h1,h2{font-size:clamp(54px,6.7vw,100px);line-height:1.04;letter-spacing:-.05em;margin:28px 0 18px}
 
 p{font-size:clamp(18px,1.5vw,22px);line-height:1.5;color:var(--muted);margin:0 auto 29px;width:92%}
 .actions{justify-content:center}
@@ -26,7 +26,7 @@ small{display:block;color:var(--muted);margin:13px 0 46px;font-size:14px}
 .switch{gap:2px;padding:4px;margin-bottom:20px;background:#222222}
 button{background:none;border:none;padding:9px 18px;border-radius:8px;font:600 15px Arial;color:var(--muted);cursor:pointer}
 [aria-pressed=true]{background:#f4f4f4;color:#181818!important}
-.screen,#funktionen,#faq{width:min(91%,1050px);margin:auto}
+.screen,#features,#faq{width:min(91%,1050px);margin:auto}
 .screen{padding:8px;border:1px solid #ffffff40;background:#ffffff0f;border-radius:23px}
 .screen img{width:100%;border-radius:15px}
 h2{font-size:clamp(42px,5vw,68px);margin:100px 0 36px}
@@ -62,15 +62,28 @@ h2{margin-top:62px}
 .timeline:before,.timeline:after{content:"";position:absolute;top:0;width:15%;height:100%;border-block:1px solid #222}
 .timeline:before{left:0;border-right:1px solid #222}
 .timeline:after{right:0;border-left:1px solid #222}
-.timeline i{position:absolute;width:7%;height:70px;border-radius:8px;background:#303030;border-left:3px solid #686868;opacity:.5}
-.timeline i:first-child{left:1%;top:60px}
-.timeline i:nth-child(2){left:7.5%;top:210px;height:110px;animation-delay:-4s}
-.timeline i:nth-child(3){right:7.5%;top:96px;height:95px;animation-delay:-2s}
-.timeline i:last-child{right:1%;top:270px;animation-delay:-6s}
-@media(prefers-reduced-motion:no-preference){.timeline i{animation:breathe 9s ease-in-out infinite}}
-@keyframes breathe{0%,100%{opacity:.16}50%{opacity:.69}}
-@media(max-width:920px){.timeline{display:none}}
-.timeline b{position:absolute;top:0;height:100%;width:7.5%;border-right:1px solid #222}
+h1 span{color:#bbb;white-space:nowrap}
+.timeline b{position:absolute;top:0;height:100%;width:7.5%;border-right:1px solid #252525}
 .timeline b:last-of-type{right:7.5%}
 .timeline b:first-of-type{left:0}
-.timeline b:before{content:"";display:block;width:200%;height:1px;background:#222;box-shadow:0 70px #222,0 140px #222,0 210px #222,0 280px #222,0 350px #222}
+.timeline b:before{content:"";display:block;width:200%;height:1px;background:#252525;box-shadow:0 70px #252525,0 140px #252525,0 210px #252525,0 280px #252525,0 350px #252525}
+.timeline i{position:absolute;padding:12px 14px;width:clamp(138px,12vw,186px);border-radius:8px;background:#253140;border-left:3px solid #5395df;text-align:left;font:600 15px/1.5 Arial;opacity:.85}
+.timeline span{display:block;font-weight:500;font-size:14px;color:#ddd}
+.timeline i:first-of-type{left:2%;top:52px;height:104px}
+.timeline i:nth-of-type(2){left:7.5%;top:279px;background:#393127;border-color:#dd9449;animation-delay:-4s}
+.timeline i:nth-of-type(3){right:2%;top:106px;height:90px;background:#203832;border-color:#29b090;animation-delay:-2s}
+.timeline i:last-child{right:7.5%;top:305px;background:#322c40;border-color:#a28bda;animation-delay:-6s}
+article svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:20px}
+article:first-child svg{color:#80baff}
+article:nth-child(2) svg{color:#ffc079}
+article:last-child svg{color:#59d5b9}
+.screen{cursor:zoom-in}
+@media(prefers-reduced-motion:no-preference){
+ .timeline i{animation:drift 9s ease-in-out infinite}
+ .actions a{transition:transform .2s,background .2s}
+ .actions a:hover{transform:translateY(-3px)}
+ :root{scroll-behavior:smooth}
+}
+@keyframes drift{0%,100%{transform:translateY(-6px);opacity:.7}50%{transform:translateY(6px);opacity:.94}}
+@media(max-width:920px){.timeline{display:none}}
+@media(max-width:540px){h1 span{display:block}h1{font-size:15vw}}
