@@ -79,11 +79,20 @@ article:nth-child(2) svg{color:#ffc079}
 article:last-child svg{color:#59d5b9}
 .screen{cursor:zoom-in}
 @media(prefers-reduced-motion:no-preference){
- .timeline i{animation:drift 9s ease-in-out infinite}
+ .timeline i{animation:drift 5s ease-in-out infinite}
  .actions a{transition:transform .2s,background .2s}
  .actions a:hover{transform:translateY(-3px)}
  :root{scroll-behavior:smooth}
 }
-@keyframes drift{0%,100%{transform:translateY(-6px);opacity:.7}50%{transform:translateY(6px);opacity:.94}}
-@media(max-width:920px){.timeline{display:none}}
+@keyframes drift{0%,100%{transform:translateY(calc(-1 * var(--travel,16px)));opacity:.7}50%{transform:translateY(var(--travel,16px));opacity:.94}}
 @media(max-width:540px){h1 span{display:block}h1{font-size:15vw}}
+@media(max-width:920px){
+ .timeline{--travel:9px;top:3px;height:95px;overflow:clip}
+ .timeline b,.timeline:before,.timeline:after{display:none}
+ .timeline i:nth-of-type(n){width:min(14vw,86px);height:31px;padding:0;font-size:0;border-radius:6px}
+ .timeline span{display:none}
+ .timeline i:first-of-type{top:12px;left:-2%}
+ .timeline i:nth-of-type(2){top:53px;left:2%}
+ .timeline i:nth-of-type(3){top:17px;right:2%}
+ .timeline i:last-child{top:56px;right:-2%}
+}
