@@ -16,7 +16,7 @@ Group assignments, collapsed groups and the weekend preference stay on this devi
 
 Back up your calendar first. Quit the old app with **Ctrl+Q** and use the same installation type to keep your data location. Existing app IDs and storage paths are unchanged.
 
-- **Native Fedora / KDE Plasma 6** — Extract a source archive and run `python3 installieren.py`. Use `python3 installieren.py --with-widget` to update the optional Plasma widget too.
+- **Native Linux** — Extract a source archive and run `python3 installieren.py`. Use `python3 installieren.py --with-widget` to update the optional KDE Plasma 6 widget too.
 - **Flatpak x86_64** — From the download directory run `flatpak install --user ./lyven-calendar-0.3.11.1-x86_64.flatpak`. The sandbox has a separate database. See the [Flatpak guide](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/flatpak/README.md).
 
 This local-first beta has no cloud sync. JSON import skips existing IDs. Older versions may not understand templates with breaks. See [known issues](https://github.com/jonas101201/Lyven-calendar/blob/v0.3.11.1/KNOWN_ISSUES.md) before downgrading.

@@ -77,7 +77,7 @@ The public 0.3.6 beta can return an unrelated date for an exact search matching 
 
 ## Current limitations
 
-- **Platform support:** the target is Fedora Linux with KDE Plasma 6. Windows, macOS and other Linux desktops are not validated. Successful offscreen CI checks do not establish full desktop compatibility.
+- **Linux desktops** — See [Linux test coverage](TESTING.md#linux-installation-checks) for the distributions and display backends tested. The Plasma widget requires Plasma 6. Tray and notification support depend on the desktop session.
 - **Native installation:** Python 3.10–3.14, venv/pip support and network access to PyPI are required. The installer is not an offline installer; Qt platform libraries must be supplied by the operating system.
 - **Language:** the interface is English only. There is no language selector or complete localization framework yet. German date-query aliases remain available as input compatibility.
 - **Synchronization:** data is stored locally. Account sync, mobile apps and collaborative calendars are not implemented.

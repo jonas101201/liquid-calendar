@@ -27,7 +27,7 @@ Encryption at rest helps against copying data files or stolen backup media when 
 ## Implementation / release checklist
 
 - [ ] Create a threat model, data-flow map and inventory of plaintext persistence.
-- [ ] Prototype supported SQLCipher + credential-store integration on Fedora/KDE and in Flatpak.
+- [ ] Prototype supported SQLCipher + credential-store integration on Linux desktops with KDE Wallet or Secret Service and in Flatpak.
 - [ ] Document precise lock/unlock UX and key lifecycle, including wallet-unavailable conditions.
 - [ ] Prototype encrypted database and attachment storage without duplicating secrets in memory or logs.
 - [ ] Design reversible, interruption-safe migration of current users' plaintext databases; preserve backup integrity.

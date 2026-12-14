@@ -6,7 +6,7 @@
   <name>Lyven Calendar</name>
   <summary>Plan events and tasks across local calendars</summary>
   <description>
-    <p>A local desktop calendar with month, week and agenda views, undated tasks, projects, checklists, reminders and event templates.</p>
+    <p>A local calendar and task planner for Linux with day, week, month and agenda views, undated tasks, projects, checklists, reminders and event templates.</p>
     <p>Link related events while retaining independent details and display contained events inside their longer time frame. Export JSON backups and ICS events without an account.</p>
   </description>
   <launchable type="desktop-id">io.github.jonas101201.LiquidCalendar.desktop</launchable>

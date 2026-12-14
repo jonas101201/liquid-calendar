@@ -118,6 +118,28 @@ node tests/test-task-organization.cjs
 node tests/test-weekdays.cjs
 ```
 
+## Linux installation checks
+
+Local x86_64 checks on 2026-12-14 used the working tree after 0.3.11.1, the native installer and PySide6 Essentials 6.10.2. Each check used a fresh home directory, installed as an unprivileged user, checked the XDG desktop entry and launcher version and saved a nonempty screenshot with software rendering.
+
+| System | Python | Display tested | Result |
+| --- | --- | --- | --- |
+| Debian 13 | 3.12.14 | Qt offscreen | Passed |
+| Ubuntu 24.04 LTS container | 3.12.3 | X11 via Xvfb and Wayland via headless Weston | Passed |
+| Fedora 43 container | 3.14.10 | X11 via Xvfb | Passed |
+| Arch Linux container | 3.14.10 | X11 via Xvfb | Passed |
+
+Bazzite is user-reported. These checks cover installation and startup. They do not establish full desktop integration, hardware acceleration, notification delivery, real login autostart, live Plasma widget behavior or Flatpak compatibility on each distribution. A separate private D-Bus test simulates Plasma service responses.
+
+Install the [native dependencies](docs/LINUX.md), then run one of these commands from the source directory. Use a disposable environment. The script installs dependencies into a temporary virtual environment and cleans it up after the run.
+
+```bash
+bash tests/check_linux_install.sh
+QT_QPA_PLATFORM=xcb xvfb-run -a bash tests/check_linux_install.sh
+# Inside an existing Wayland session
+QT_QPA_PLATFORM=wayland bash tests/check_linux_install.sh
+```
+
 ## Graphics dependencies and screenshots
 
 Hosted Ubuntu CI installs Qt system libraries including libegl1 and libopengl0, even for offscreen checks. This is automated test-environment setup.

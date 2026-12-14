@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lyven Calendar: a local desktop planner for the existing Plasma calendar."""
+"""Lyven Calendar: a local calendar and task planner for Linux."""
 from __future__ import annotations
 import argparse
 from collections import deque
@@ -17,6 +17,7 @@ import tempfile
 from PySide6.QtCore import QObject,Signal,Slot,Property,QTimer,QUrl,QLocale,QSaveFile,QIODevice,QCoreApplication,QEvent,QStandardPaths,QProcess
 from backup import backup_document
 from import_job import ImportJob
+from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage
 from PySide6.QtGui import QIcon,QDesktopServices
 from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
 from PySide6.QtQml import QQmlApplicationEngine
@@ -54,6 +55,31 @@ DATA=Path(os.environ.get('XDG_DATA_HOME',str(Path.home()/'.local/share')))/'liqu
 FLATPAK=bool(os.environ.get('FLATPAK_ID'))
 LEGACY_DB=Path.home()/'.local/share/plasmashell/QML/OfflineStorage/Databases/dd9450f249be1bf7e7f3854d39b8b74b.sqlite'
 DEFAULT_DB=DATA/'calendar.sqlite' if FLATPAK else LEGACY_DB
+
+
+def plasma_widget_active():
+    """Ask Plasma directly, without depending on a distribution-specific qdbus path."""
+    fallback = (Path.home()/'.local/share/plasma/plasmoids/org.jonas.liquidglass.calendar').exists()
+    bus = QDBusConnection.sessionBus()
+    if not bus.isConnected():
+        return fallback
+    request = QDBusMessage.createMethodCall(
+        'org.kde.plasmashell', '/PlasmaShell', 'org.kde.PlasmaShell', 'evaluateScript')
+    request.setAutoStartService(False)
+    request.setArguments(['var active=false; desktops().forEach(function(d){'
+                          'd.widgets().forEach(function(w){'
+                          'if(w.type==="org.jonas.liquidglass.calendar")active=true;'
+                          '});}); print(active);'])
+    reply = bus.call(request, QDBus.Block, 3000)
+    if reply.type() == QDBusMessage.ReplyMessage and len(reply.arguments()) == 1:
+        value = str(reply.arguments()[0]).strip().lower()
+        if value in ('true', 'false'):
+            return value == 'true'
+    # A missing desktop service is normal on GNOME, Xfce and other non-Plasma sessions.
+    if reply.errorName() in ('org.freedesktop.DBus.Error.ServiceUnknown',
+                              'org.freedesktop.DBus.Error.NameHasNoOwner'):
+        return False
+    return fallback
 
 
 class NativeNotifications(QObject):
@@ -139,12 +165,7 @@ class Bridge(QObject):
         self._project_filter='*';self._priority_filter=-1;self._undo_project_filter=None
         self._templates=store.templates()
         if not smoke and not FLATPAK:
-            try:
-                result=subprocess.run(['/usr/lib64/qt6/bin/qdbus','org.kde.plasmashell','/PlasmaShell','org.kde.PlasmaShell.evaluateScript','var active=false; desktops().forEach(function(d){d.widgets().forEach(function(w){if(w.type==="org.jonas.liquidglass.calendar")active=true;});}); print(active);'],capture_output=True,text=True,timeout=3)
-                value=result.stdout.strip().lower()
-                if result.returncode!=0 or value not in ['true','false']:raise RuntimeError("Could not reliably determine the widget status.")
-                self._need_widget=value=='true'
-            except Exception:self._need_widget=(Path.home()/'.local/share/plasma/plasmoids/org.jonas.liquidglass.calendar').exists()
+            self._need_widget = plasma_widget_active()
         self._compatible=self.check_compatibility()
         self.reload_timer=QTimer(self);self.reload_timer.timeout.connect(self.reload);self.reload_timer.start(2500)
         self.reminder_timer=QTimer(self);self.reminder_timer.timeout.connect(self.remind)
@@ -452,7 +473,7 @@ class Bridge(QObject):
     @Property(bool,notify=changed)
     def remindersEnabled(self):return bool(self._settings.get('reminders',True))
     def autostart_path(self):
-        return self.store.path.parent/'autostart-test.desktop' if self.smoke else Path.home()/'.config/autostart/org.jonas.liquidcalendar.desktop'
+        return self.store.path.parent/'autostart-test.desktop' if self.smoke else Path(QStandardPaths.writableLocation(QStandardPaths.ConfigLocation))/'autostart/org.jonas.liquidcalendar.desktop'
     @Property(bool,notify=changed)
     def autoStart(self):return bool(self._settings.get('flatpakAutostart',False)) if FLATPAK and not self.smoke else self.autostart_path().exists()
     @Slot(bool)

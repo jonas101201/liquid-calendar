@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import datetime
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,17 @@ def desktop_quote(value):
 def install(with_widget=False):
     if not (3,10)<=sys.version_info[:2]<(3,15):
         raise SystemExit('Python 3.10–3.14 is required for this beta.')
+    if sys.platform.startswith("linux") and platform.machine() == "x86_64":
+        try:
+            libc = os.confstr("CS_GNU_LIBC_VERSION")
+        except (ValueError, OSError):
+            libc = None
+        if libc and libc.startswith("glibc ") and tuple(map(int, libc.split()[1].split(".")[:2])) < (2, 34):
+            raise SystemExit("The pinned x86_64 Qt wheels need glibc 2.34 or newer. Use the Flatpak on older systems.")
+    try:
+        import ensurepip
+    except ImportError:
+        raise SystemExit("Python venv support is missing. On Debian/Ubuntu install python3-venv for your Python version, then retry.") from None
     check_shared(SOURCE)
     home=Path.home()
     data=home/'.local/share'
@@ -35,10 +47,17 @@ def install(with_widget=False):
     venv.EnvBuilder(with_pip=True).create(environment)
     python=environment/'bin/python'
     subprocess.run([str(python),'-m','pip','install','--disable-pip-version-check','-r',str(SOURCE/'requirements.txt')],check=True)
-    subprocess.run([str(python),'-c','from PySide6.QtCore import __version__; from PySide6.QtQuick import QQuickWindow; print("Qt runtime:", __version__)'],check=True)
+    probe = subprocess.run(
+        [str(python), '-c', 'from PySide6.QtQuick import QQuickWindow; from PySide6.QtDBus import QDBusConnection'],
+        stderr=subprocess.PIPE, text=True)
+    if probe.returncode:
+        reason = probe.stderr.strip().splitlines()
+        raise SystemExit("Qt runtime check failed. " + (reason[-1] if reason else "Could not load Qt.")
+                         + " See docs/LINUX.md for system packages or use the Flatpak.")
     backup=target/'backups'/('before-'+version+'-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     existing=[name for name in FILES if (target/name).exists()]
-    applications=data/'applications'
+    xdg_data=Path(os.environ.get('XDG_DATA_HOME', ''))
+    applications=(xdg_data if xdg_data.is_absolute() else data)/'applications'
     entry=applications/'org.jonas.liquidcalendar.desktop'
     if existing or widget.exists() or entry.exists():
         backup.mkdir(parents=True,exist_ok=True)

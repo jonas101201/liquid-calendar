@@ -22,7 +22,7 @@ else
         echo "Repository $release_repo already exists. Review and attach its origin explicitly before rerunning." >&2
         exit 1
     fi
-    gh repo create "$release_repo" --public --source . --remote origin --description 'Local calendar and task planner for Fedora/KDE Plasma. Public beta.' --push
+    gh repo create "$release_repo" --public --source . --remote origin --description 'Local-first calendar and task planner for Linux. Manage multiple calendars, tasks and reminders offline. Optional KDE Plasma 6 widget.' --push
 fi
 git push origin main
 git push origin "$release_tag"
