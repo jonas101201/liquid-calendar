@@ -1,8 +1,29 @@
 # Lyven Calendar Roadmap
 
-This roadmap outlines ten beta milestones, from **0.1.0** through **0.10.0**, followed by release candidates and the first stable release.
+**Current beta** [0.3.11.1](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.11.1) · **Updated** 2026-12-14
 
-It is a planning draft, not a delivery promise. Features and priorities may change based on feedback, testing and contributor availability. The first three milestones have been released; later milestones have no set release dates.
+Lyven’s next goal is to turn a list of tasks into a realistic day or week. Planning will run locally, without an account, cloud service or generative AI. The milestones below describe intended behavior. Dates and priorities may change with testing and feedback.
+
+## Local planning from 0.4.0 to 0.5.0
+
+Today, **Find time** suggests a free slot for one task. Multiple calendars shipped in 0.3.10, breaks in 0.3.11 and collapsible calendar groups in 0.3.11.1. The next releases build on those features.
+
+| Target | Feature | What you will be able to do |
+| --- | --- | --- |
+| **0.4.0** | Flexible tasks and planning settings | Give a task a deadline, preferred time window and permission to split it. Set working hours, preferred focus times, maximum session length, minimum breaks, buffers after appointments and eligible weekdays. |
+| **0.4.1** | Plan my day | Preview a schedule based on available time, deadlines and priorities. Adjust it, apply it or discard it. See which tasks could not fit and why. |
+| **0.4.2** | Rescheduling | Replan unfinished work when a session is missed or a new appointment conflicts. Choose Off, Suggest changes or Automatic. Automatic changes require explicit opt-in. |
+| **0.4.3** | Focus mode | Start a timed session from a task block, pause or finish it and carry any remaining work into the next planning proposal. |
+| **0.5.0** | Plan my week | Spread flexible work across eligible days before its deadlines. Review the week as a whole and flag days with insufficient capacity. |
+
+### How a plan should behave
+
+- **Protect fixed appointments.** Never move them automatically. Hidden calendars and breaks inside appointments still reserve time. Weekend planning is a separate choice from hiding weekends in Week.
+- **Keep proposals reversible.** Previewing or dismissing a plan leaves the calendar unchanged. Recheck availability before applying changes and let users undo the plan as one action.
+- **Keep one task across sessions.** Split only when allowed. Show remaining work once, even when the task spans several days. Leave excess work unscheduled and explain the constraint.
+- **Make flexibility visible.** Use solid lines for fixed appointments and dashed lines for flexible blocks. Preserve calendar colors and leave breaks blank.
+
+**Example.** A class ends at 14:30. With a one-hour buffer, 45-minute focus sessions and a 15-minute break, Lyven can suggest 15:30–16:15 and 16:30–17:15 for a 90-minute study task. If the second slot is taken, the preview should account for the remaining 45 minutes.
 
 ## Beta milestones
 
@@ -11,8 +32,8 @@ It is a planning draft, not a delivery promise. Features and priorities may chan
 | **0.1.0** | First public beta | Calendar, tasks, agenda and local storage | Released; last bug-fix beta: [`0.1.1-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.1.1-beta.1) |
 | **0.2.0** | Task organization | Priorities, checklists and projects | Released 2026-10-28: [`0.2.0-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.2.0-beta.1) |
 | **0.3.0** | Faster event creation | Quick entry, improved date and time selection, and event templates | Released 2026-10-28 as [`0.3.6-beta.1`](https://github.com/jonas101201/Lyven-calendar/releases/tag/v0.3.6-beta.1) |
-| **0.4.0** | Flexible daily planning | Custom working hours and splitting tasks across multiple time blocks | In progress. Breaks shipped in 0.3.11 |
-| **0.5.0** | Multiple calendars | Show and hide separate personal, work and custom calendars | Delivered in 0.3.10 |
+| **0.4.0** | Flexible daily planning | Deadlines, task splitting and planning preferences, followed by daily scheduling, rescheduling and focus mode in 0.4.1–0.4.3 | Next |
+| **0.5.0** | Weekly planning | Schedule flexible tasks across the week and identify capacity problems | Planned |
 | **0.6.0** | Import and sharing | ICS import with a preview and duplicate detection | Planned |
 | **0.7.0** | Better reminders | Snooze and multiple reminders per event | Planned |
 | **0.8.0** | Synchronization | CalDAV integration and clear handling of synchronization conflicts | Planned |
@@ -21,20 +42,9 @@ It is a planning draft, not a delivery promise. Features and priorities may chan
 
 English remains the primary interface language. The language milestone introduces the infrastructure for additional translations.
 
-## Bug-fix releases and version naming
+## Version naming
 
-The current beta is **0.3.11.1**. It adds collapsible calendar groups, a weekday-only view and refinements to Day, Tasks and the editor.
-
-Each beta milestone can receive bug-fix releases as needed. These do not count as additional milestones in the ten-beta roadmap.
-
-| Purpose | App display example | Version / GitHub tag |
-| --- | --- | --- |
-| New feature milestone | Liquid Calendar 0.3.0 Beta | `0.3.0-beta.1` / `v0.3.0-beta.1` |
-| Bug-fix release for that milestone | Liquid Calendar 0.3.1 Beta | `0.3.1-beta.1` / `v0.3.1-beta.1` |
-| Another bug-fix release | Liquid Calendar 0.3.2 Beta | `0.3.2-beta.1` / `v0.3.2-beta.1` |
-| Another test iteration of the same version | Liquid Calendar 0.3.1 Beta 2 | `0.3.1-beta.2` / `v0.3.1-beta.2` |
-
-For example, **0.3.1** is a bug-fix release for the third milestone. The **Beta** label remains visible until the stable release. The numeric milestone after **0.9.0** is **0.10.0**.
+The ten beta milestones run from **0.1.0** through **0.10.0**. Smaller releases within a milestone can deliver features or fixes. For example, 0.4.1–0.4.3 are part of the fourth milestone. Git tags use the version from `VERSION` with a leading `v`, such as `v0.3.11.1`. The app retains the Beta label until the stable release.
 
 ## Local-first security and encryption workstream (proposed)
 
