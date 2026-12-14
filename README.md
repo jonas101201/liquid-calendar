@@ -51,7 +51,7 @@ See the [changelog](CHANGELOG.md) for earlier releases.
 
 ## Roadmap
 
-See the [roadmap](ROADMAP.md) for the ten beta milestones, planned features and bug-fix versioning rules.
+The [roadmap](ROADMAP.md#local-planning-from-040-to-050) covers flexible tasks, daily scheduling, rescheduling, focus mode and weekly planning. These features are planned for 0.4.0 through 0.5.0.
 
 ## Flatpak beta
 
